@@ -1,0 +1,259 @@
+[33mcommit 577165c727e9000024280765f133508d52b19ebb[m
+Author: Donatien Ouedraogo <votre.email@lycee.bf>
+Date:   Wed May 20 07:52:48 2026 +0000
+
+    Version initiale LMWPO
+
+ .env.example                                       |  37 [32m+[m
+ .gitignore                                         |  22 [32m+[m
+ 0                                                  |   0
+ "0\357\200\272"                                    |   0
+ =                                                  |   0
+ Procfile                                           |   1 [32m+[m
+ apps/bibliotheque/__init__.py                      |   1 [32m+[m
+ apps/bibliotheque/admin.py                         |  72 [32m++[m
+ apps/bibliotheque/forms.py                         |  82 [32m++[m
+ apps/bibliotheque/migrations/0001_initial.py       |  96 [32m+++[m
+ apps/bibliotheque/migrations/__init__.py           |   1 [32m+[m
+ apps/bibliotheque/models.py                        | 166 [32m++++[m
+ apps/bibliotheque/urls.py                          |  19 [32m+[m
+ apps/bibliotheque/views.py                         | 171 [32m++++[m
+ apps/communication/__init__.py                     |   0
+ apps/communication/admin.py                        |  57 [32m++[m
+ apps/communication/forms.py                        |  59 [32m++[m
+ apps/communication/migrations/0001_initial.py      |  77 [32m++[m
+ apps/communication/migrations/0002_logsms.py       |  35 [32m+[m
+ apps/communication/migrations/__init__.py          |   0
+ apps/communication/models.py                       | 306 [32m+++++++[m
+ apps/communication/models_sms.py                   |  79 [32m++[m
+ apps/communication/sms.py                          | 402 [32m+++++++++[m
+ apps/communication/urls.py                         |  23 [32m+[m
+ apps/communication/views.py                        | 223 [32m+++++[m
+ apps/communication/views_sms.py                    | 131 [32m+++[m
+ apps/core/__init__.py                              |   2 [32m+[m
+ apps/core/admin.py                                 | 147 [32m++++[m
+ apps/core/api_urls.py                              |   3 [32m+[m
+ apps/core/migrations/0001_initial.py               |  81 [32m++[m
+ apps/core/migrations/__init__.py                   |   0
+ apps/core/models.py                                | 296 [32m+++++++[m
+ apps/core/permissions.py                           | 144 [32m++++[m
+ apps/core/urls.py                                  |  36 [32m+[m
+ apps/core/views.py                                 |   0
+ apps/discipline/__init__.py                        |   1 [32m+[m
+ apps/discipline/admin.py                           |  70 [32m++[m
+ apps/discipline/migrations/0001_initial.py         | 102 [32m+++[m
+ apps/discipline/migrations/__init__.py             |   1 [32m+[m
+ apps/discipline/models.py                          | 341 [32m++++++++[m
+ apps/discipline/urls.py                            |  18 [32m+[m
+ apps/discipline/views.py                           | 307 [32m+++++++[m
+ apps/eleves/__init__.py                            |   1 [32m+[m
+ apps/eleves/admin.py                               | 215 [32m+++++[m
+ apps/eleves/admin1.py                              | 215 [32m+++++[m
+ apps/eleves/forms.py                               | 430 [32m++++++++++[m
+ apps/eleves/management/__init__.py                 |   0
+ apps/eleves/management/commands/__init__.py        |   0
+ apps/eleves/management/commands/corriger_annee.py  |  91 [32m++[m
+ apps/eleves/management/commands/generer_donnees.py | 809 [32m++++++++++++++++++[m
+ apps/eleves/management/commands/importer_4eme.py   | 223 [32m+++++[m
+ .../management/commands/importer_enseignants.py    | 206 [32m+++++[m
+ .../commands/importer_personnel_admin.py           | 230 [32m+++++[m
+ apps/eleves/migrations/0001_initial.py             | 141 [32m++++[m
+ apps/eleves/migrations/__init__.py                 |   1 [32m+[m
+ apps/eleves/models.py                              | 714 [32m++++++++++++++++[m
+ apps/eleves/urls.py                                | 136 [32m+++[m
+ apps/eleves/views.py                               | 552 [32m++++++++++++[m
+ apps/emploi_du_temps/__init__.py                   |   2 [32m+[m
+ apps/emploi_du_temps/admin.py                      |  58 [32m++[m
+ apps/emploi_du_temps/edt_tags.py                   |  59 [32m++[m
+ apps/emploi_du_temps/forms.py                      | 133 [32m+++[m
+ apps/emploi_du_temps/grille.html                   | 161 [32m++++[m
+ apps/emploi_du_temps/migrations/0001_initial.py    |  88 [32m++[m
+ apps/emploi_du_temps/migrations/__init__.py        |   0
+ apps/emploi_du_temps/models.py                     | 434 [32m++++++++++[m
+ apps/emploi_du_temps/templatetags/__init__.py      |   2 [32m+[m
+ apps/emploi_du_temps/templatetags/edt_tags.py      |  59 [32m++[m
+ apps/emploi_du_temps/urls.py                       |  35 [32m+[m
+ apps/emploi_du_temps/views.py                      | 303 [32m+++++++[m
+ apps/examens/__init__.py                           |   1 [32m+[m
+ apps/examens/admin.py                              |  74 [32m++[m
+ apps/examens/migrations/0001_initial.py            | 114 [32m+++[m
+ apps/examens/migrations/__init__.py                |   1 [32m+[m
+ apps/examens/models.py                             | 213 [32m+++++[m
+ apps/examens/urls.py                               |  18 [32m+[m
+ apps/examens/views.py                              | 261 [32m++++++[m
+ apps/notes/__init__.py                             |   0
+ apps/notes/admin.py                                |  75 [32m++[m
+ apps/notes/calculs.py                              | 356 [32m++++++++[m
+ apps/notes/forms.py                                | 203 [32m+++++[m
+ apps/notes/migrations/0001_initial.py              | 112 [32m+++[m
+ apps/notes/migrations/__init__.py                  |   0
+ apps/notes/models.py                               | 462 [32m++++++++++[m
+ apps/notes/pdf.py                                  | 201 [32m+++++[m
+ apps/notes/urls.py                                 |  20 [32m+[m
+ apps/notes/urls2.py                                |  41 [32m+[m
+ apps/notes/views.py                                | 392 [32m+++++++++[m
+ apps/paie/__init__.py                              |   0
+ apps/paie/admin.py                                 | 154 [32m++++[m
+ apps/paie/calculs.py                               | 410 [32m+++++++++[m
+ apps/paie/forms.py                                 | 144 [32m++++[m
+ apps/paie/migrations/0001_initial.py               | 122 [32m+++[m
+ apps/paie/migrations/__init__.py                   |   0
+ apps/paie/models.py                                | 552 [32m++++++++++++[m
+ apps/paie/urls.py                                  |  30 [32m+[m
+ apps/paie/views.py                                 | 336 [32m++++++++[m
+ apps/personnel/__init__.py                         |   0
+ apps/personnel/admin.py                            | 185 [32m++++[m
+ apps/personnel/forms.py                            | 210 [32m+++++[m
+ apps/personnel/migrations/0001_initial.py          |  30 [32m+[m
+ ...nseignant_options_enseignant_banque_and_more.py | 172 [32m++++[m
+ apps/personnel/migrations/__init__.py              |   0
+ apps/personnel/models.py                           | 608 [32m++++++++++++++[m
+ apps/personnel/urls.py                             |  38 [32m+[m
+ apps/personnel/views.py                            | 368 [32m++++++++[m
+ apps/presences/__init__.py                         |   1 [32m+[m
+ apps/presences/admin.py                            | 119 [32m+++[m
+ apps/presences/forms.py                            | 279 [32m++++++[m
+ apps/presences/migrations/0001_initial.py          |  83 [32m++[m
+ apps/presences/migrations/__init__.py              |   1 [32m+[m
+ apps/presences/models.py                           | 478 [32m+++++++++++[m
+ apps/presences/urls.py                             |  55 [32m++[m
+ apps/presences/views.py                            | 465 [32m++++++++++[m
+ apps/scolarite/__init__.py                         |   0
+ apps/scolarite/admin.py                            | 139 [32m+++[m
+ apps/scolarite/coris_money.py                      | 658 [32m+++++++++++++++[m
+ apps/scolarite/coris_views.py                      | 205 [32m+++++[m
+ apps/scolarite/forms.py                            | 188 [32m+++++[m
+ apps/scolarite/migrations/0001_initial.py          | 110 [32m+++[m
+ .../0002_alter_paiement_mode_paiement.py           |  18 [32m+[m
+ apps/scolarite/migrations/__init__.py              |   0
+ apps/scolarite/models.py                           | 515 [32m++++++++++++[m
+ apps/scolarite/urls.py                             |  30 [32m+[m
+ apps/scolarite/views.py                            | 450 [32m++++++++++[m
+ apps/scolarite/views_coris.py                      | 205 [32m+++++[m
+ apps/scolarite/views_pdf.py                        | 206 [32m+++++[m
+ apps/statistiques/__init__.py                      |   1 [32m+[m
+ apps/statistiques/migrations/__init__.py           |   1 [32m+[m
+ apps/statistiques/models.py                        |   2 [32m+[m
+ apps/statistiques/queries.py                       | 184 [32m++++[m
+ apps/statistiques/urls.py                          |  16 [32m+[m
+ apps/statistiques/views.py                         | 261 [32m++++++[m
+ config/__init__.py                                 |   2 [32m+[m
+ config/settings/__init__.py                        |   2 [32m+[m
+ config/settings/base.py                            | 234 [32m++++++[m
+ config/settings/development.py                     |  58 [32m++[m
+ config/settings/production.py                      |  82 [32m++[m
+ config/urls.py                                     |  29 [32m+[m
+ config/urls1.py                                    |  31 [32m+[m
+ config/wsgi.py                                     |  15 [32m+[m
+ fixtures/00_donnees_base.json                      |  49 [32m++[m
+ fixtures/01_creneaux_horaires.json                 |  52 [32m++[m
+ fixtures/02_matieres.json                          | 134 [32m+++[m
+ fixtures/03_salles.json                            | 134 [32m+++[m
+ fixtures/04_rubriques_paie.json                    | 146 [32m++++[m
+ fixtures/05_tarifs_scolarite.json                  |  86 [32m++[m
+ gitignore                                          |  37 [32m+[m
+ manage.py                                          |  36 [32m+[m
+ nixpacks.toml                                      |  14 [32m+[m
+ railway.toml                                       |  13 [32m+[m
+ requirements.txt                                   |  15 [32m+[m
+ requirements/base.txt                              |  12 [32m+[m
+ requirements/development.txt                       |   4 [32m+[m
+ requirements/production.txt                        |   5 [32m+[m
+ scripts/generer_donnees_test.py                    | 934 [32m+++++++++++++++++++++[m
+ scripts/importer_4eme.py                           | 223 [32m+++++[m
+ templates/base.html                                | 370 [32m++++++++[m
+ templates/bibliotheque/accueil.html                | 147 [32m++++[m
+ templates/bibliotheque/document_form.html          |  26 [32m+[m
+ templates/bibliotheque/documents.html              |  53 [32m++[m
+ templates/bibliotheque/ouvrage_form.html           |  26 [32m+[m
+ templates/bibliotheque/ouvrages.html               |  47 [32m++[m
+ templates/bibliotheque/pret_form.html              |  27 [32m+[m
+ templates/bibliotheque/prets.html                  |  59 [32m++[m
+ templates/communication/annonce_detail.html        |  30 [32m+[m
+ templates/communication/annonce_form.html          |  31 [32m+[m
+ templates/communication/annonces.html              |  39 [32m+[m
+ templates/communication/boite_reception.html       |  44 [32m+[m
+ templates/communication/dashboard.html             | 106 [32m+++[m
+ templates/communication/dashboard1.html            | 103 [32m+++[m
+ templates/communication/message_detail.html        |  41 [32m+[m
+ templates/communication/message_form.html          |  31 [32m+[m
+ templates/communication/notifications.html         |  43 [32m+[m
+ templates/communication/sms_dashboard.html         | 302 [32m+++++++[m
+ templates/communication/sms_historique.html        |  37 [32m+[m
+ templates/core/login.html                          | 133 [32m+++[m
+ templates/discipline/dashboard.html                |  81 [32m++[m
+ templates/discipline/fiche_eleve.html              |  53 [32m++[m
+ templates/discipline/incident_detail.html          | 130 [32m+++[m
+ templates/discipline/incident_form.html            |  33 [32m+[m
+ templates/discipline/incidents.html                |  53 [32m++[m
+ templates/eleves/ajouter_tuteur.html               |  37 [32m+[m
+ templates/eleves/classe_detail.html                |  52 [32m++[m
+ templates/eleves/classes.html                      |  44 [32m+[m
+ templates/eleves/confirmer_suppression.html        |  42 [32m+[m
+ templates/eleves/detail.html                       | 236 [32m++++++[m
+ templates/eleves/formulaire.html                   | 184 [32m++++[m
+ templates/eleves/inscription.html                  |  33 [32m+[m
+ templates/eleves/liste.html                        | 221 [32m+++++[m
+ .../emploi_du_temps/confirmer_suppression.html     |  27 [32m+[m
+ templates/emploi_du_temps/creneau_form.html        |  27 [32m+[m
+ templates/emploi_du_temps/grille.html              | 118 [32m+++[m
+ templates/emploi_du_temps/horaire_form.html        |  17 [32m+[m
+ templates/emploi_du_temps/horaires.html            |  33 [32m+[m
+ templates/emploi_du_temps/matiere_form.html        |  33 [32m+[m
+ templates/emploi_du_temps/matieres.html            |  38 [32m+[m
+ templates/emploi_du_temps/salle_form.html          |  17 [32m+[m
+ templates/emploi_du_temps/salles.html              |  37 [32m+[m
+ templates/examens/dashboard.html                   |  62 [32m++[m
+ templates/examens/inscrire_candidats.html          |  35 [32m+[m
+ templates/examens/saisir_resultats.html            |  55 [32m++[m
+ templates/examens/session_detail.html              |  69 [32m++[m
+ templates/examens/session_form.html                |  27 [32m+[m
+ templates/notes/bulletin_detail.html               | 209 [32m+++++[m
+ templates/notes/dashboard.html                     | 125 [32m+++[m
+ templates/notes/filtre_saisie.html                 |  35 [32m+[m
+ templates/notes/generer_bulletins.html             |  33 [32m+[m
+ templates/notes/liste_bulletins.html               |  39 [32m+[m
+ templates/notes/pdf/bulletin.html                  | 770 [32m+++++++++++++++++[m
+ templates/notes/periode_form.html                  |  17 [32m+[m
+ templates/notes/periodes.html                      |  46 [32m+[m
+ templates/notes/releve_classe.html                 |  45 [32m+[m
+ templates/notes/saisie.html                        | 168 [32m++++[m
+ templates/paie/04_rubriques_paie.json              | 146 [32m++++[m
+ templates/paie/bulletin_detail.html                | 214 [32m+++++[m
+ templates/paie/dashboard.html                      | 145 [32m++++[m
+ templates/paie/generation.html                     |  41 [32m+[m
+ templates/paie/liste_bulletins.html                |  57 [32m++[m
+ templates/paie/rubrique_form.html                  |  27 [32m+[m
+ templates/paie/rubriques.html                      |  66 [32m++[m
+ templates/paie/virement_form.html                  |  65 [32m++[m
+ templates/paie/virements.html                      |  40 [32m+[m
+ templates/personnel/admin_form.html                |  35 [32m+[m
+ templates/personnel/admin_list.html                |  36 [32m+[m
+ templates/personnel/categorie_form.html            |  17 [32m+[m
+ templates/personnel/categories.html                |  33 [32m+[m
+ templates/personnel/dashboard.html                 | 135 [32m+++[m
+ templates/personnel/enseignant_detail.html         | 268 [32m++++++[m
+ templates/personnel/enseignant_form.html           | 215 [32m+++++[m
+ templates/personnel/enseignants.html               | 179 [32m++++[m
+ templates/presences/dashboard.html                 | 159 [32m++++[m
+ templates/presences/detail_feuille.html            |  35 [32m+[m
+ templates/presences/justification_form.html        |  17 [32m+[m
+ templates/presences/justifications.html            |  35 [32m+[m
+ templates/presences/liste_feuilles.html            |  38 [32m+[m
+ templates/presences/nouvelle_feuille.html          |  26 [32m+[m
+ templates/presences/pointage.html                  | 213 [32m+++++[m
+ templates/presences/rapport.html                   |  33 [32m+[m
+ templates/presences/traiter_justification.html     |  30 [32m+[m
+ templates/scolarite/coris_historique.html          | 116 [32m+++[m
+ templates/scolarite/coris_paiement.html            | 285 [32m+++++++[m
+ templates/scolarite/dashboard.html                 | 269 [32m++++++[m
+ templates/scolarite/detail_frais.html              | 232 [32m+++++[m
+ templates/scolarite/frais_form.html                |  27 [32m+[m
+ templates/scolarite/initialiser.html               |  34 [32m+[m
+ templates/scolarite/liste_frais.html               |  74 [32m++[m
+ templates/scolarite/pdf/recu.html                  | 426 [32m++++++++++[m
+ templates/scolarite/rapport.html                   |  47 [32m++[m
+ templates/scolarite/tarif_form.html                |  18 [32m+[m
+ templates/scolarite/tarifs.html                    |  34 [32m+[m
+ templates/statistiques/dashboard.html              | 344 [32m++++++++[m
+ 252 files changed, 31014 insertions(+)
