@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── En-tête ───────────────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-0">{{ titre_page }}</h1>
+    <div class="text-muted small mt-1">
+      {% if feuille.creneau %}
+        <span class="badge bg-primary">{{ feuille.creneau.matiere.nom }}</span>
+      {% endif %}
+      <span class="ms-2">
+        <i class="bi bi-people"></i> {{ feuille.nb_total }} élève(s) à pointer
+      </span>
+      {% if feuille.est_complete %}
+        <span class="badge bg-success ms-2">
+          <i class="bi bi-check-circle"></i> Feuille complète
+        </span>
+      {% endif %}
+    </div>
+  </div>
+  <a href="{% url 'presences:liste' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+{# ── Messages flash ────────────────────────────────────── #}
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ── Boutons rapides (Tout présent / Tout absent) ───────── #}
+<div class="card mb-3">
+  <div class="card-body py-2 d-flex gap-2 align-items-center flex-wrap">
+    <span class="text-muted small fw-medium">Sélection rapide :</span>
+    <button type="button" class="btn btn-success btn-sm" onclick="tousPresents()">
+      <i class="bi bi-check-all"></i> Tous présents
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" onclick="tousAbsents()">
+      Tous absents
+    </button>
+  </div>
+</div>
+
+{# ── Formulaire de pointage ────────────────────────────── #}
+<form method="post" id="form-pointage">
+  {% csrf_token %}
+
+  {# management_form est OBLIGATOIRE pour les formsets Django.
+     Il contient des informations sur le nombre de formulaires.
+     Sans lui → erreur "ManagementForm data is missing" #}
+  {{ formset.management_form }}
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="table-pointage">
+          <thead class="table-light">
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Élève</th>
+              <th style="width:180px">Statut</th>
+              <th style="width:100px">Retard (min)</th>
+              <th>Observation</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            {# Boucle sur chaque formulaire du formset #}
+            {# Chaque 'form' dans 'formset' correspond à un élève #}
+            {% for form in formset %}
+            <tr class="ligne-eleve" data-statut="{{ form.instance.statut }}">
+
+              {# Champs cachés obligatoires pour le formset #}
+              {{ form.id }}
+              {# ↑ form.id est un champ caché qui identifie la ligne
+                 en base de données. OBLIGATOIRE pour que Django sache
+                 quelle ligne mettre à jour. #}
+
+              <td class="text-muted small align-middle">{{ forloop.counter }}</td>
+
+              <td class="align-middle">
+                <div class="fw-medium">
+                  {{ form.instance.eleve.nom }} {{ form.instance.eleve.prenom }}
+                </div>
+                <div class="text-muted" style="font-size:11px">
+                  {{ form.instance.eleve.matricule }}
+                </div>
+              </td>
+
+              <td class="align-middle">
+                {{ form.statut }}
+                {# ↑ Affiche la liste déroulante du statut #}
+                {% if form.statut.errors %}
+                  <div class="text-danger small">{{ form.statut.errors }}</div>
+                {% endif %}
+              </td>
+
+              <td class="align-middle">
+                {{ form.minutes_retard }}
+              </td>
+
+              <td class="align-middle">
+                {{ form.observations }}
+              </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">
+                Aucun élève dans cette feuille.
+                <a href="{% url 'presences:nouvelle' %}">Créer une nouvelle feuille</a>
+              </td>
+            </tr>
+            {% endfor %}
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ── Boutons de sauvegarde ─────────────────────────────── #}
+  <div class="d-flex gap-2 mt-3">
+
+    {# Enregistrer sans valider (peut encore être modifié) #}
+    <button type="submit" name="enregistrer" class="btn btn-primary">
+      <i class="bi bi-save"></i> Enregistrer
+    </button>
+
+    {# Enregistrer ET valider (feuille considérée comme terminée) #}
+    <button type="submit" name="valider" class="btn btn-success">
+      <i class="bi bi-check-circle"></i> Enregistrer et valider
+    </button>
+
+    <a href="{% url 'presences:detail' feuille.pk %}" class="btn btn-outline-secondary ms-auto">
+      Annuler
+    </a>
+  </div>
+
+</form>
+
+{# ── JavaScript : sélection rapide ────────────────────── #}
+<script>
+/**
+ * Met tous les élèves comme "présents" en un clic.
+ * Parcourt toutes les listes déroulantes de statut
+ * et sélectionne "present".
+ */
+function tousPresents() {
+  document.querySelectorAll('select[name$="-statut"]').forEach(function(sel) {
+    // name$="-statut" : sélectionne tous les <select> dont
+    // le name se termine par "-statut" (ex: form-0-statut, form-1-statut...)
+    sel.value = 'present';
+    // Met à jour la couleur de la ligne
+    mettreAJourLigne(sel);
+  });
+}
+
+function tousAbsents() {
+  document.querySelectorAll('select[name$="-statut"]').forEach(function(sel) {
+    sel.value = 'absent';
+    mettreAJourLigne(sel);
+  });
+}
+
+/**
+ * Change la couleur de la ligne selon le statut sélectionné.
+ * Appelé chaque fois qu'on change un statut.
+ */
+function mettreAJourLigne(selectElement) {
+  const ligne   = selectElement.closest('tr');
+  const statut  = selectElement.value;
+  const couleurs = {
+    'present':         '',
+    'absent':          'table-danger',
+    'absent_justifie': 'table-warning',
+    'retard':          'table-info',
+    'exclu':           'table-secondary',
+    'dispense':        'table-light',
+  };
+
+  // Retire toutes les classes de couleur existantes
+  Object.values(couleurs).forEach(function(cls) {
+    if (cls) ligne.classList.remove(cls);
+  });
+
+  // Ajoute la nouvelle couleur
+  if (couleurs[statut]) {
+    ligne.classList.add(couleurs[statut]);
+  }
+}
+
+// Initialisation : colorie les lignes au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('select[name$="-statut"]').forEach(function(sel) {
+    mettreAJourLigne(sel);
+    // Ajoute l'écouteur pour les changements futurs
+    sel.addEventListener('change', function() {
+      mettreAJourLigne(this);
+    });
+  });
+});
+</script>
+
+{% endblock %}

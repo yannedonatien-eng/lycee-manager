@@ -1,0 +1,134 @@
+[
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 1,
+    "fields": {
+      "nom": "Mathématiques",
+      "code": "MATH",
+      "couleur": "#3498db",
+      "coefficient": 5,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 2,
+    "fields": {
+      "nom": "Français",
+      "code": "FR",
+      "couleur": "#e74c3c",
+      "coefficient": 4,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 3,
+    "fields": {
+      "nom": "Sciences de la Vie et de la Terre",
+      "code": "SVT",
+      "couleur": "#2ecc71",
+      "coefficient": 4,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 4,
+    "fields": {
+      "nom": "Physique-Chimie",
+      "code": "PC",
+      "couleur": "#9b59b6",
+      "coefficient": 4,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 5,
+    "fields": {
+      "nom": "Histoire-Géographie",
+      "code": "HG",
+      "couleur": "#f39c12",
+      "coefficient": 3,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 6,
+    "fields": {
+      "nom": "Anglais",
+      "code": "ANG",
+      "couleur": "#1abc9c",
+      "coefficient": 3,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 7,
+    "fields": {
+      "nom": "Philosophie",
+      "code": "PHILO",
+      "couleur": "#e67e22",
+      "coefficient": 3,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 8,
+    "fields": {
+      "nom": "Économie",
+      "code": "ECO",
+      "couleur": "#34495e",
+      "coefficient": 3,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 9,
+    "fields": {
+      "nom": "Éducation Physique et Sportive",
+      "code": "EPS",
+      "couleur": "#27ae60",
+      "coefficient": 2,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 10,
+    "fields": {
+      "nom": "Informatique",
+      "code": "INFO",
+      "couleur": "#2980b9",
+      "coefficient": 2,
+      "est_principale": true
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 11,
+    "fields": {
+      "nom": "Éducation Civique et Morale",
+      "code": "ECM",
+      "couleur": "#c0392b",
+      "coefficient": 1,
+      "est_principale": false
+    }
+  },
+  {
+    "model": "emploi_du_temps.matiere",
+    "pk": 12,
+    "fields": {
+      "nom": "Arts Plastiques",
+      "code": "ART",
+      "couleur": "#8e44ad",
+      "coefficient": 1,
+      "est_principale": false
+    }
+  }
+]

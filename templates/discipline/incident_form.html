@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Signaler un incident{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Signaler un incident disciplinaire</h1>
+  <a href="{% url 'discipline:dashboard' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="row justify-content-center"><div class="col-md-8"><div class="card">
+  <div class="card-header bg-danger bg-opacity-10">
+    <h6 class="mb-0 text-danger"><i class="bi bi-exclamation-triangle"></i> Nouveau signalement</h6>
+  </div>
+  <div class="card-body">
+    <form method="post">{% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="col-md-{% if field.name == "description" or field.name == "temoin" %}12{% else %}6{% endif %}">
+          <label class="form-label fw-medium">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-exclamation-triangle"></i> Enregistrer l'incident
+        </button>
+      </div>
+    </form>
+  </div>
+</div></div></div>
+
+{% endblock %}

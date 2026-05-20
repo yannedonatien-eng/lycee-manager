@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block titre %}Paie & Salaires{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Paie & Salaires</h1>
+    <small class="text-muted">{{ mois_label }} {{ annee }}</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'paie:generer' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-magic"></i> Générer les bulletins
+    </a>
+    <a href="{% url 'paie:rubriques' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-list-ul"></i> Rubriques
+    </a>
+  </div>
+</div>
+
+{# ── KPIs du mois ──────────────────────────────────── #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="h4 fw-bold text-primary">{{ stats.nb_bulletins }}</div>
+        <div class="text-muted small">Bulletins générés</div>
+        <div class="text-muted" style="font-size:11px">{{ mois_label }} {{ annee }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100 border-warning">
+      <div class="card-body">
+        <div class="h4 fw-bold text-warning">{{ stats.nb_brouillons }}</div>
+        <div class="text-muted small">Brouillons</div>
+        <div class="text-muted" style="font-size:11px">À valider</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100 border-success">
+      <div class="card-body">
+        <div class="h4 fw-bold text-success">{{ stats.nb_payes }}</div>
+        <div class="text-muted small">Payés</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="h5 fw-bold text-dark">
+          {{ stats.masse_salariale|floatformat:0 }}
+        </div>
+        <div class="text-muted small">FCFA — Masse salariale</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Derniers bulletins ────────────────────────────── #}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Derniers bulletins générés</h6>
+        <a href="{% url 'paie:liste_bulletins' %}" class="btn btn-outline-secondary btn-sm">
+          Voir tous
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Agent</th>
+                <th class="text-center">Période</th>
+                <th class="text-end">Net à payer</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bulletin in derniers_bulletins %}
+              <tr>
+                <td>
+                  <a href="{% url 'paie:bulletin_detail' bulletin.pk %}"
+                     class="fw-medium text-decoration-none">
+                    {{ bulletin.nom_agent }}
+                  </a>
+                </td>
+                <td class="text-center small text-muted">{{ bulletin.periode_label }}</td>
+                <td class="text-end fw-medium">
+                  {{ bulletin.net_a_payer|floatformat:0 }} FCFA
+                </td>
+                <td>
+                  <span class="badge
+                    {% if bulletin.statut == 'paye' %}bg-success
+                    {% elif bulletin.statut == 'valide' %}bg-primary
+                    {% elif bulletin.statut == 'brouillon' %}bg-secondary
+                    {% else %}bg-danger{% endif %}"
+                    style="font-size:11px">
+                    {{ bulletin.get_statut_display }}
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center text-muted py-3">
+                  Aucun bulletin généré ce mois.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Actions</h6></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'paie:generer' %}" class="btn btn-primary">
+          <i class="bi bi-magic"></i> Générer les bulletins du mois
+        </a>
+        <a href="{% url 'paie:liste_bulletins' %}" class="btn btn-outline-primary">
+          <i class="bi bi-list-ul"></i> Tous les bulletins
+        </a>
+        <a href="{% url 'paie:virement_creer' %}" class="btn btn-outline-success">
+          <i class="bi bi-bank"></i> Créer un virement
+        </a>
+        <a href="{% url 'paie:virements' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-clock-history"></i> Historique virements
+        </a>
+        <a href="{% url 'paie:rubriques' %}" class="btn btn-outline-info">
+          <i class="bi bi-sliders"></i> Rubriques de paie
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

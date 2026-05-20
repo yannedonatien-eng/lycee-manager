@@ -1,0 +1,52 @@
+[
+  {
+    "model": "emploi_du_temps.creneauhoraire",
+    "pk": 1,
+    "fields": {
+      "nom": "Créneau 1",
+      "heure_debut": "07:30:00",
+      "heure_fin": "09:30:00",
+      "ordre": 1
+    }
+  },
+  {
+    "model": "emploi_du_temps.creneauhoraire",
+    "pk": 2,
+    "fields": {
+      "nom": "Créneau 2",
+      "heure_debut": "09:30:00",
+      "heure_fin": "11:30:00",
+      "ordre": 2
+    }
+  },
+  {
+    "model": "emploi_du_temps.creneauhoraire",
+    "pk": 3,
+    "fields": {
+      "nom": "Créneau 3",
+      "heure_debut": "12:30:00",
+      "heure_fin": "14:30:00",
+      "ordre": 3
+    }
+  },
+  {
+    "model": "emploi_du_temps.creneauhoraire",
+    "pk": 4,
+    "fields": {
+      "nom": "Créneau 4",
+      "heure_debut": "14:30:00",
+      "heure_fin": "16:30:00",
+      "ordre": 4
+    }
+  },
+  {
+    "model": "emploi_du_temps.creneauhoraire",
+    "pk": 5,
+    "fields": {
+      "nom": "Créneau 5",
+      "heure_debut": "16:30:00",
+      "heure_fin": "18:00:00",
+      "ordre": 5
+    }
+  }
+]

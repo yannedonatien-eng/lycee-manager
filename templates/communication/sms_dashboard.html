@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block titre %}SMS & WhatsApp Parents{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Alertes SMS & WhatsApp</h1>
+    <small class="text-muted">Orange BF / Moov / Airtel · WhatsApp Business</small>
+  </div>
+  <a href="{% url 'communication:sms_historique' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-clock-history"></i> Historique
+  </a>
+</div>
+
+{% if messages %}
+  {% for m in messages %}
+    <div class="alert alert-{{ m.tags }} alert-dismissible fade show">
+      {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# Statistiques #}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4 fw-bold text-success">{{ stats.envoyes_aujourd_hui }}</div>
+        <div class="text-muted small">Messages envoyés aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center border-danger">
+      <div class="card-body">
+        <div class="h4 fw-bold text-danger">{{ stats.echecs_aujourd_hui }}</div>
+        <div class="text-muted small">Échecs aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h4 fw-bold text-primary">{{ stats.total }}</div>
+        <div class="text-muted small">Total messages envoyés</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Sélecteur de canal — commun à tous les formulaires #}
+<div class="card mb-4 border-primary border-opacity-25">
+  <div class="card-header bg-primary bg-opacity-10">
+    <h6 class="mb-0 text-primary"><i class="bi bi-broadcast"></i> Canal d'envoi par défaut</h6>
+  </div>
+  <div class="card-body py-2">
+    <div class="d-flex gap-3 flex-wrap align-items-center">
+      <small class="text-muted fw-medium">Utiliser :</small>
+      <div class="d-flex gap-2" id="canal-selector">
+        <label class="btn btn-outline-secondary btn-sm px-3">
+          <input type="radio" name="canal_global" value="auto" checked class="d-none">
+          <i class="bi bi-magic"></i> Auto (WA → SMS)
+        </label>
+        <label class="btn btn-outline-success btn-sm px-3">
+          <input type="radio" name="canal_global" value="whatsapp" class="d-none">
+          <i class="bi bi-whatsapp"></i> WhatsApp
+        </label>
+        <label class="btn btn-outline-primary btn-sm px-3">
+          <input type="radio" name="canal_global" value="sms" class="d-none">
+          <i class="bi bi-phone"></i> SMS
+        </label>
+        <label class="btn btn-outline-dark btn-sm px-3">
+          <input type="radio" name="canal_global" value="les_deux" class="d-none">
+          <i class="bi bi-layer-backward"></i> Les deux
+        </label>
+      </div>
+      <small class="text-muted">
+        <i class="bi bi-info-circle"></i>
+        Auto = WhatsApp en priorité, SMS en secours si WhatsApp échoue.
+      </small>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  {# ── Message individuel ──────────────────────────────────── #}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header bg-primary bg-opacity-10">
+        <h6 class="mb-0 text-primary"><i class="bi bi-send"></i> Message individuel</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" class="sms-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="sms_individuel">
+          <input type="hidden" name="canal" class="canal-value" value="auto">
+          <div class="mb-2">
+            <label class="form-label small fw-medium">Numéro de téléphone</label>
+            <input type="text" name="telephone" class="form-control form-control-sm"
+                   placeholder="70 12 34 56" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Message</label>
+            <textarea name="message" class="form-control form-control-sm"
+                      rows="3" maxlength="500"
+                      placeholder="Votre message..."></textarea>
+            <div class="form-text">Max 500 caractères</div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">
+            <i class="bi bi-send"></i> Envoyer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ── Message à une classe ────────────────────────────────── #}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header bg-success bg-opacity-10">
+        <h6 class="mb-0 text-success"><i class="bi bi-people"></i> Toute une classe</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" class="sms-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="sms_classe">
+          <input type="hidden" name="canal" class="canal-value" value="auto">
+          <div class="mb-2">
+            <label class="form-label small fw-medium">Classe</label>
+            <select name="classe" class="form-select form-select-sm" required>
+              <option value="">— Sélectionner —</option>
+              {% for classe in classes %}
+              <option value="{{ classe.pk }}">{{ classe.nom_complet }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Message</label>
+            <textarea name="message_classe" class="form-control form-control-sm"
+                      rows="3" maxlength="500"
+                      placeholder="Message pour tous les parents de la classe..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm w-100">
+            <i class="bi bi-send"></i> Envoyer à la classe
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ── Relance paiement ────────────────────────────────────── #}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header bg-warning bg-opacity-10">
+        <h6 class="mb-0 text-warning"><i class="bi bi-cash-coin"></i> Relance paiement</h6>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          Envoie automatiquement une relance aux parents
+          dont les frais de scolarité ne sont pas soldés.
+          Le solde exact est inclus dans le message.
+        </p>
+        <form method="post" class="sms-form">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="relance_paiement">
+          <input type="hidden" name="canal" class="canal-value" value="auto">
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Classe</label>
+            <select name="classe_paiement" class="form-select form-select-sm" required>
+              <option value="">— Sélectionner —</option>
+              {% for classe in classes %}
+              <option value="{{ classe.pk }}">{{ classe.nom_complet }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-warning btn-sm w-100 text-dark">
+            <i class="bi bi-bell"></i> Envoyer les relances
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Configuration WhatsApp ──────────────────────────────── #}
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h6 class="mb-0"><i class="bi bi-whatsapp text-success"></i> Configuration WhatsApp Business</h6>
+    <span class="badge {% if whatsapp_configure %}bg-success{% else %}bg-secondary{% endif %}">
+      {% if whatsapp_configure %}Configuré{% else %}Non configuré{% endif %}
+    </span>
+  </div>
+  <div class="card-body">
+    {% if not whatsapp_configure %}
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <p class="text-muted small mb-2">
+          Pour activer WhatsApp, ajoutez ces lignes dans votre fichier <code>.env</code> :
+        </p>
+        <pre class="bg-light p-2 rounded small mb-0">WHATSAPP_TOKEN=EAAxxxxxxxx        # Token Meta Business
+WHATSAPP_PHONE_ID=123456789       # ID du numéro WA Business
+WHATSAPP_LANGUAGE=fr              # Langue des templates</pre>
+      </div>
+      <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+           target="_blank" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-box-arrow-up-right"></i> Guide Meta Cloud API
+        </a>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-success mb-0">
+      <i class="bi bi-check-circle"></i>
+      WhatsApp Business est configuré et opérationnel.
+      Les messages utilisent le canal WhatsApp en priorité.
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Historique récent ───────────────────────────────────── #}
+{% if historique %}
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between">
+    <h6 class="mb-0">Derniers messages envoyés</h6>
+    <a href="{% url 'communication:sms_historique' %}" class="btn btn-outline-secondary btn-sm">
+      Tout voir
+    </a>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date/Heure</th>
+          <th>Canal</th>
+          <th>Destinataire</th>
+          <th>Type</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for msg in historique %}
+        <tr>
+          <td class="small text-muted">{{ msg.envoye_le|date:"d/m H:i" }}</td>
+          <td>
+            {% if msg.canal == "whatsapp" %}
+              <span class="badge bg-success" style="font-size:10px">
+                <i class="bi bi-whatsapp"></i> WA
+              </span>
+            {% else %}
+              <span class="badge bg-primary" style="font-size:10px">
+                <i class="bi bi-phone"></i> SMS
+              </span>
+            {% endif %}
+          </td>
+          <td class="small">
+            {{ msg.telephone }}
+            {% if msg.eleve %}<span class="text-muted">({{ msg.eleve.nom }})</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge bg-light text-dark" style="font-size:10px">
+              {{ msg.get_type_sms_display }}
+            </span>
+          </td>
+          <td>
+            {% if msg.succes %}
+              <span class="text-success small">✓ Envoyé</span>
+            {% else %}
+              <span class="text-danger small" title="{{ msg.erreur }}">✗ Échec</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<script>
+// Synchronise le canal sélectionné vers tous les formulaires
+document.querySelectorAll('#canal-selector label').forEach(label => {
+  label.addEventListener('click', function() {
+    // Retire la classe active de tous
+    document.querySelectorAll('#canal-selector label').forEach(l => {
+      l.classList.remove('active');
+    });
+    this.classList.add('active');
+    // Met à jour toutes les valeurs cachées
+    const val = this.querySelector('input').value;
+    document.querySelectorAll('.canal-value').forEach(inp => {
+      inp.value = val;
+    });
+  });
+});
+// Active le premier par défaut
+document.querySelector('#canal-selector label').classList.add('active');
+</script>
+
+{% endblock %}

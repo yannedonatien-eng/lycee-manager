@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{# ↑ Charge le tag crispy_forms pour le rendu Bootstrap automatique des formulaires #}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── Fil d'Ariane (breadcrumb) ────────────────────────── #}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'eleves:liste' %}">Élèves</a></li>
+    <li class="breadcrumb-item active">{{ titre_page }}</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="h5 mb-0">{{ titre_page }}</h2>
+      </div>
+
+      <div class="card-body">
+
+        {# Le formulaire — enctype obligatoire pour les uploads de photos #}
+        <form method="post" enctype="multipart/form-data" novalidate>
+
+          {% csrf_token %}
+          {# csrf_token : protection CSRF obligatoire dans tout formulaire POST #}
+
+          {# Affichage des erreurs globales (validation du clean()) #}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              {% for error in form.non_field_errors %}
+                <p class="mb-0">{{ error }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# ── Section 1 : Identité ───────────────────── #}
+          <h6 class="text-muted fw-semibold text-uppercase small mb-3 mt-2">
+            Identité de l'élève
+          </h6>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              {# Affichage manuel d'un champ : label + widget + erreurs #}
+              <label for="{{ form.nom.id_for_label }}" class="form-label">
+                {{ form.nom.label }}
+              </label>
+              {{ form.nom }}
+              {# {{ form.nom }} → génère le <input type="text" ...> #}
+              {% if form.nom.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.nom.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.prenom.id_for_label }}" class="form-label">
+                {{ form.prenom.label }}
+              </label>
+              {{ form.prenom }}
+              {% if form.prenom.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.prenom.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label for="{{ form.sexe.id_for_label }}" class="form-label">
+                {{ form.sexe.label }}
+              </label>
+              {{ form.sexe }}
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="{{ form.date_naissance.id_for_label }}" class="form-label">
+                {{ form.date_naissance.label }}
+              </label>
+              {{ form.date_naissance }}
+              {% if form.date_naissance.errors %}
+                <div class="invalid-feedback d-block">
+                  {% for error in form.date_naissance.errors %}{{ error }}{% endfor %}
+                </div>
+              {% endif %}
+            </div>
+            <div class="col-md-5 mb-3">
+              <label for="{{ form.lieu_naissance.id_for_label }}" class="form-label">
+                {{ form.lieu_naissance.label }}
+              </label>
+              {{ form.lieu_naissance }}
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.nationalite.id_for_label }}" class="form-label">
+                {{ form.nationalite.label }}
+              </label>
+              {{ form.nationalite }}
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.photo.id_for_label }}" class="form-label">
+                {{ form.photo.label }}
+              </label>
+              {{ form.photo }}
+              {% if not est_creation and object.photo %}
+                <div class="mt-1">
+                  <img src="{{ object.photo.url }}" alt="Photo actuelle"
+                       style="height:60px;border-radius:4px">
+                  <small class="text-muted ms-2">Photo actuelle</small>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {# ── Section 2 : Statut scolaire ────────────── #}
+          <hr>
+          <h6 class="text-muted fw-semibold text-uppercase small mb-3">
+            Statut scolaire
+          </h6>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="{{ form.statut.id_for_label }}" class="form-label">
+                {{ form.statut.label }}
+              </label>
+              {{ form.statut }}
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-end pb-1">
+              <div class="form-check">
+                {{ form.est_redoublant }}
+                <label class="form-check-label" for="{{ form.est_redoublant.id_for_label }}">
+                  {{ form.est_redoublant.label }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+          {# ── Section 3 : Informations médicales ────── #}
+          <hr>
+          <h6 class="text-muted fw-semibold text-uppercase small mb-3">
+            Informations médicales
+            <span class="badge bg-light text-muted ms-1">Optionnel</span>
+          </h6>
+
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label for="{{ form.groupe_sanguin.id_for_label }}" class="form-label">
+                {{ form.groupe_sanguin.label }}
+              </label>
+              {{ form.groupe_sanguin }}
+            </div>
+            <div class="col-md-9 mb-3">
+              <label for="{{ form.allergies.id_for_label }}" class="form-label">
+                {{ form.allergies.label }}
+              </label>
+              {{ form.allergies }}
+            </div>
+          </div>
+
+          {# ── Boutons d'action ────────────────────────── #}
+          <hr>
+          <div class="d-flex justify-content-between">
+            <a href="{% url 'eleves:liste' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-lg"></i> {{ titre_bouton }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

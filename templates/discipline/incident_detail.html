@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block titre %}Incident disciplinaire{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h4 mb-0">{{ titre_page }}</h1>
+  <a href="{% url 'discipline:incidents' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+{% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }} alert-dismissible fade show">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}{% endif %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card mb-3 border-{% if incident.gravite == 4 %}danger{% elif incident.gravite == 3 %}warning{% else %}secondary{% endif %}">
+      <div class="card-header bg-{% if incident.gravite == 4 %}danger{% elif incident.gravite == 3 %}warning{% else %}secondary{% endif %} bg-opacity-10">
+        <h6 class="mb-0">Détails de l'incident</h6>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-4 text-muted">Élève</dt>
+          <dd class="col-8 fw-medium">{{ incident.eleve.nom_complet }}</dd>
+          <dt class="col-4 text-muted">Type</dt>
+          <dd class="col-8">{{ incident.get_type_incident_display }}</dd>
+          <dt class="col-4 text-muted">Gravité</dt>
+          <dd class="col-8">{{ incident.get_gravite_display }}</dd>
+          <dt class="col-4 text-muted">Date</dt>
+          <dd class="col-8">{{ incident.date_incident|date:"d/m/Y" }}</dd>
+          <dt class="col-4 text-muted">Lieu</dt>
+          <dd class="col-8">{{ incident.lieu|default:"—" }}</dd>
+          <dt class="col-4 text-muted">Témoin(s)</dt>
+          <dd class="col-8">{{ incident.temoin|default:"—" }}</dd>
+        </dl>
+        <div class="mt-2 p-2 bg-light rounded small fst-italic">{{ incident.description }}</div>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Prononcer une sanction</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'discipline:sanctionner' incident.pk %}">
+          {% csrf_token %}
+          {% for field in form_sanction %}
+          <div class="mb-2">
+            <label class="form-label fw-medium small">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-warning btn-sm w-100">
+            <i class="bi bi-gavel"></i> Prononcer la sanction
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Convoquer les parents</h6></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'discipline:convoquer' incident.pk %}">
+          {% csrf_token %}
+          {% for field in form_convocation %}
+          <div class="mb-2">
+            <label class="form-label fw-medium small">{{ field.label }}</label>
+            {{ field }}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary btn-sm w-100">
+            <i class="bi bi-envelope"></i> Créer la convocation + SMS
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Sanctions prononcées</h6></div>
+      <div class="card-body p-0">
+        {% for sanction in incident.sanctions.all %}
+        <div class="p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="d-flex justify-content-between">
+            <span class="fw-medium">{{ sanction.get_type_sanction_display }}</span>
+            <span class="badge bg-secondary" style="font-size:10px">{{ sanction.get_statut_display }}</span>
+          </div>
+          <div class="text-muted small">{{ sanction.date_sanction|date:"d/m/Y" }} — {{ sanction.prononcee_par.get_full_name|default:"—" }}</div>
+          {% if sanction.nb_jours_exclusion %}<div class="small text-danger">{{ sanction.nb_jours_exclusion }} jour(s) d'exclusion</div>{% endif %}
+          <div class="small fst-italic text-muted mt-1">{{ sanction.motif|truncatechars:100 }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucune sanction.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Convocations</h6></div>
+      <div class="card-body p-0">
+        {% for conv in incident.convocations.all %}
+        <div class="d-flex justify-content-between align-items-center p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="fw-medium small">{{ conv.motif|truncatechars:60 }}</div>
+            <div class="text-muted" style="font-size:11px">
+              {{ conv.date_convocation|date:"d/m/Y" }} à {{ conv.heure_convocation|time:"H:i" }}
+              {% if conv.sms_envoye %}<span class="badge bg-success ms-1" style="font-size:10px">SMS envoyé</span>{% endif %}
+            </div>
+          </div>
+          <span class="badge bg-secondary" style="font-size:10px">{{ conv.get_statut_display }}</span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucune convocation.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% if historique_eleve %}
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Historique disciplinaire de {{ incident.eleve.prenom }}</h6></div>
+      <div class="card-body p-0">
+        {% for inc in historique_eleve %}
+        <div class="d-flex justify-content-between align-items-center p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <a href="{% url 'discipline:incident_detail' inc.pk %}" class="small fw-medium text-decoration-none">
+              {{ inc.get_type_incident_display }}
+            </a>
+            <div class="text-muted" style="font-size:11px">{{ inc.date_incident|date:"d/m/Y" }}</div>
+          </div>
+          <span class="badge bg-secondary" style="font-size:10px">{{ inc.get_gravite_display }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

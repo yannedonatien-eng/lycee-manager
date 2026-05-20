@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Reçu {{ paiement.numero_recu }}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DejaVu Sans', Arial, sans-serif;
+      font-size: 11pt;
+      color: #1a1a1a;
+      background: white;
+    }
+
+    /* ── Page ── */
+    .page {
+      width: 210mm;
+      min-height: 148mm; /* A5 paysage */
+      padding: 12mm 15mm;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* ── En-tête ── */
+    .entete {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #1a3a5c;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .lycee-info h1 {
+      font-size: 13pt;
+      font-weight: bold;
+      color: #1a3a5c;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .lycee-info .sous-titre {
+      font-size: 8pt;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    .recu-titre {
+      text-align: right;
+    }
+
+    .recu-titre h2 {
+      font-size: 16pt;
+      font-weight: bold;
+      color: #1a3a5c;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .recu-titre .numero {
+      font-size: 13pt;
+      font-weight: bold;
+      color: #c0392b;
+      margin-top: 3px;
+    }
+
+    .recu-titre .date {
+      font-size: 9pt;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    /* ── Infos élève ── */
+    .section-eleve {
+      background: #f0f4f8;
+      border-left: 4px solid #1a3a5c;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .section-eleve .label {
+      font-size: 8pt;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .section-eleve .valeur {
+      font-size: 12pt;
+      font-weight: bold;
+      color: #1a1a1a;
+    }
+
+    .section-eleve .detail {
+      font-size: 9pt;
+      color: #444;
+      margin-top: 2px;
+    }
+
+    /* ── Tableau paiement ── */
+    table.paiement {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    table.paiement th {
+      background: #1a3a5c;
+      color: white;
+      padding: 6px 10px;
+      font-size: 9pt;
+      text-align: left;
+      font-weight: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    table.paiement td {
+      padding: 7px 10px;
+      font-size: 10pt;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    table.paiement tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.paiement .montant-cell {
+      font-weight: bold;
+      font-size: 13pt;
+      color: #27ae60;
+      text-align: right;
+    }
+
+    /* ── Récapitulatif compte ── */
+    .recap {
+      display: flex;
+      gap: 8mm;
+      margin-bottom: 10px;
+    }
+
+    .recap-item {
+      flex: 1;
+      text-align: center;
+      padding: 6px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+
+    .recap-item .recap-label {
+      font-size: 8pt;
+      color: #777;
+      text-transform: uppercase;
+    }
+
+    .recap-item .recap-valeur {
+      font-size: 11pt;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .recap-item.solde {
+      background: {% if paiement.frais.solde_restant <= 0 %}#d5f5e3{% else %}#fdecea{% endif %};
+      border-color: {% if paiement.frais.solde_restant <= 0 %}#27ae60{% else %}#e74c3c{% endif %};
+    }
+
+    .recap-item.solde .recap-valeur {
+      color: {% if paiement.frais.solde_restant <= 0 %}#27ae60{% else %}#e74c3c{% endif %};
+    }
+
+    /* ── Bas de page ── */
+    .bas-page {
+      border-top: 1px dashed #aaa;
+      padding-top: 8px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .signature-zone {
+      text-align: center;
+    }
+
+    .signature-zone .titre-sig {
+      font-size: 9pt;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .signature-zone .ligne-sig {
+      border-bottom: 1px solid #333;
+      width: 45mm;
+      margin: 0 auto;
+    }
+
+    .cachet-zone {
+      text-align: center;
+    }
+
+    .cachet-zone .cercle {
+      width: 30mm;
+      height: 30mm;
+      border: 2px solid #ccc;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8pt;
+      color: #aaa;
+      margin: 0 auto;
+    }
+
+    .mention-valide {
+      background: #1a3a5c;
+      color: white;
+      text-align: center;
+      padding: 6px;
+      font-size: 9pt;
+      margin-bottom: 8px;
+      border-radius: 3px;
+      letter-spacing: 1px;
+    }
+
+    .mention-solde {
+      background: #27ae60;
+      color: white;
+      text-align: center;
+      padding: 4px 10px;
+      font-size: 9pt;
+      border-radius: 3px;
+      display: inline-block;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    /* ── Séparateur tirets (découper ici) ── */
+    .couper {
+      border-top: 2px dashed #aaa;
+      margin: 15px 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .couper::after {
+      content: "✂ DÉCOUPER ICI";
+      background: white;
+      padding: 0 8px;
+      font-size: 8pt;
+      color: #aaa;
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* QR code placeholder */
+    .qr-zone {
+      width: 20mm;
+      height: 20mm;
+      border: 1px solid #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7pt;
+      color: #aaa;
+      text-align: center;
+    }
+
+    @media print {
+      body { margin: 0; }
+      .no-print { display: none !important; }
+      .page { margin: 0; padding: 10mm 12mm; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Boutons d'impression (masqués à l'impression) ── -->
+<div class="no-print" style="background:#f5f5f5;padding:10px;text-align:center;margin-bottom:10px">
+  <button onclick="window.print()" style="background:#1a3a5c;color:white;border:none;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:13px;margin-right:8px">
+    🖨 Imprimer
+  </button>
+  <button onclick="window.history.back()" style="background:#6c757d;color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:13px">
+    ← Retour
+  </button>
+  <span style="color:#888;font-size:11px;margin-left:12px">
+    Format A5 — Deux copies par page
+  </span>
+</div>
+
+{% for copie in copies %}
+<!-- ═══════════════════════════════════════════════
+     COPIE {{ copie }} — {{ paiement.numero_recu }}
+═══════════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- En-tête -->
+  <div class="entete">
+    <div class="lycee-info">
+      {% if lycee.logo %}
+      <img src="{{ lycee.logo.url }}" alt="Logo" style="height:35px;margin-bottom:4px;display:block">
+      {% endif %}
+      <h1>{{ lycee.nom }}</h1>
+      <div class="sous-titre">{{ lycee.adresse }}</div>
+      <div class="sous-titre">Tél : {{ lycee.telephone }} — {{ lycee.email }}</div>
+      <div class="sous-titre">{{ lycee.ministere }}</div>
+    </div>
+    <div class="recu-titre">
+      <h2>Reçu</h2>
+      <div class="numero">N° {{ paiement.numero_recu }}</div>
+      <div class="date">{{ paiement.date_paiement|date:"d/m/Y" }}</div>
+      {% if copie == "DUPLICATA" %}
+      <div style="color:#e74c3c;font-size:9pt;margin-top:3px;font-weight:bold">— DUPLICATA —</div>
+      {% else %}
+      <div style="color:#27ae60;font-size:9pt;margin-top:3px">ORIGINAL</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Mention officielle -->
+  <div class="mention-valide">
+    REÇU DE PAIEMENT DES FRAIS DE SCOLARITÉ — ANNÉE {{ paiement.frais.annee_scolaire }}
+  </div>
+
+  <!-- Infos élève -->
+  <div class="section-eleve">
+    <div class="label">Reçu de M./Mme</div>
+    <div class="valeur">{{ tuteur_nom }}</div>
+    <div class="detail">
+      Parent / Tuteur de l'élève :
+      <strong>{{ paiement.frais.eleve.nom_complet }}</strong>
+      — {{ paiement.frais.eleve.classe_actuelle.nom_complet|default:"" }}
+      — Matricule : {{ paiement.frais.eleve.matricule }}
+    </div>
+  </div>
+
+  <!-- Détail du paiement -->
+  <table class="paiement">
+    <thead>
+      <tr>
+        <th style="width:40%">Désignation</th>
+        <th style="width:20%">Mode de paiement</th>
+        <th style="width:20%">Référence</th>
+        <th style="width:20%;text-align:right">Montant</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          Frais de scolarité
+          <br><span style="font-size:9pt;color:#666">
+            {{ paiement.frais.annee_scolaire }} —
+            {{ paiement.frais.eleve.classe_actuelle.nom_complet|default:"" }}
+          </span>
+        </td>
+        <td>{{ paiement.get_mode_paiement_display }}</td>
+        <td style="font-size:9pt;color:#555">{{ paiement.reference|default:"—" }}</td>
+        <td class="montant-cell">
+          {{ paiement.montant|floatformat:0 }} FCFA
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Récapitulatif compte -->
+  <div class="recap">
+    <div class="recap-item">
+      <div class="recap-label">Total dû</div>
+      <div class="recap-valeur">{{ paiement.frais.montant_du|floatformat:0 }} FCFA</div>
+    </div>
+    <div class="recap-item">
+      <div class="recap-label">Montant versé</div>
+      <div class="recap-valeur" style="color:#1a3a5c">
+        {{ paiement.montant|floatformat:0 }} FCFA
+      </div>
+    </div>
+    <div class="recap-item">
+      <div class="recap-label">Total payé</div>
+      <div class="recap-valeur" style="color:#555">
+        {{ paiement.frais.montant_paye|floatformat:0 }} FCFA
+      </div>
+    </div>
+    <div class="recap-item solde">
+      <div class="recap-label">Solde restant</div>
+      <div class="recap-valeur">{{ paiement.frais.solde_restant|floatformat:0 }} FCFA</div>
+    </div>
+  </div>
+
+  {% if paiement.frais.solde_restant <= 0 %}
+  <div style="text-align:center;margin-bottom:8px">
+    <span class="mention-solde">✓ COMPTE SOLDÉ — FRAIS DE SCOLARITÉ RÉGLÉS</span>
+  </div>
+  {% endif %}
+
+  <!-- Bas de page : signatures -->
+  <div class="bas-page">
+    <div style="font-size:8pt;color:#777;max-width:60mm">
+      Ce reçu fait foi de paiement.<br>
+      Conservez-le précieusement.<br>
+      Encaissé par : {{ paiement.encaisse_par.get_full_name|default:"Administration" }}
+    </div>
+
+    <div class="signature-zone">
+      <div class="titre-sig">Le Caissier / Intendant(e)</div>
+      <div class="ligne-sig"></div>
+      <div style="font-size:8pt;color:#777;margin-top:3px">Signature et cachet</div>
+    </div>
+
+    <div class="cachet-zone">
+      <div class="cercle">CACHET<br>LYCÉE</div>
+    </div>
+  </div>
+
+</div><!-- fin .page -->
+
+{% if forloop.first and not forloop.last %}
+<div class="couper"></div>
+{% endif %}
+{% endfor %}
+
+</body>
+</html>

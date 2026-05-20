@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Tableau de bord</h1>
+    <small class="text-muted">{{ annee }} — Données en temps réel</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'statistiques:export' 'scolarite' %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-file-earmark-excel"></i> Export scolarité
+    </a>
+    <a href="{% url 'statistiques:export' 'presences' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-file-earmark-excel"></i> Export présences
+    </a>
+    <a href="{% url 'statistiques:export' 'resultats' %}" class="btn btn-outline-warning btn-sm">
+      <i class="bi bi-file-earmark-excel"></i> Export résultats
+    </a>
+  </div>
+</div>
+
+{% if not annee %}
+<div class="alert alert-warning">
+  Aucune année scolaire active. Activez une année dans l'administration.
+</div>
+{% else %}
+
+{# ── KPIs principaux ───────────────────────────────────── #}
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 border-primary">
+      <div class="card-body text-center">
+        <i class="bi bi-people-fill text-primary" style="font-size:2rem"></i>
+        <div class="display-6 fw-bold text-primary mt-1">{{ stats.nb_eleves }}</div>
+        <div class="text-muted small">Élèves inscrits</div>
+        <div class="text-muted" style="font-size:11px">{{ stats.nb_classes }} classe(s)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 border-success">
+      <div class="card-body text-center">
+        <i class="bi bi-person-workspace text-success" style="font-size:2rem"></i>
+        <div class="display-6 fw-bold text-success mt-1">{{ stats.nb_enseignants }}</div>
+        <div class="text-muted small">Enseignants actifs</div>
+        <div class="text-muted" style="font-size:11px">{{ stats.nb_personnel_admin }} admin</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 border-info">
+      <div class="card-body text-center">
+        <i class="bi bi-clipboard-check text-info" style="font-size:2rem"></i>
+        <div class="display-6 fw-bold text-info mt-1">{{ presences.taux_presence }}%</div>
+        <div class="text-muted small">Taux de présence</div>
+        <div class="text-muted" style="font-size:11px">30 derniers jours</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card h-100 border-warning">
+      <div class="card-body text-center">
+        <i class="bi bi-cash-coin text-warning" style="font-size:2rem"></i>
+        <div class="display-6 fw-bold text-warning mt-1">{{ stats.taux_recouvrement }}%</div>
+        <div class="text-muted small">Taux recouvrement</div>
+        <div class="text-muted" style="font-size:11px">
+          {{ stats.total_paye|floatformat:0 }} / {{ stats.total_du|floatformat:0 }} FCFA
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="row g-4">
+
+  {# ── Graphique : Moyennes par classe ─────────────────── #}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Moyennes générales par classe</h6>
+        <select id="selectPeriode" class="form-select form-select-sm" style="width:auto">
+          <option value="">Toutes les périodes</option>
+          {# Périodes chargées dynamiquement #}
+        </select>
+      </div>
+      <div class="card-body">
+        <canvas id="chartResultats" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── Graphique : Recouvrement scolarité ──────────────── #}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h6 class="mb-0">Recouvrement des frais de scolarité par niveau</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="chartRecouvrement" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── Graphique : Présences ───────────────────────────── #}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <h6 class="mb-0">Présences — 30 derniers jours</h6>
+      </div>
+      <div class="card-body d-flex align-items-center justify-content-center">
+        <canvas id="chartPresences" style="max-height:200px"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── Graphique : Masse salariale ─────────────────────── #}
+  <div class="col-md-8">
+    <div class="card h-100">
+      <div class="card-header">
+        <h6 class="mb-0">Masse salariale mensuelle {{ annee.libelle }}</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="chartSalaires" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  {# ── Top absentéisme ──────────────────────────────────── #}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">
+          <i class="bi bi-exclamation-triangle text-warning"></i>
+          Top 10 absentéisme
+        </h6>
+      </div>
+      <div class="card-body p-0">
+        {% if absenteisme %}
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Rang</th>
+                <th>Élève</th>
+                <th class="text-center">Absences</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for eleve in absenteisme %}
+              <tr>
+                <td class="text-muted small">{{ forloop.counter }}</td>
+                <td>
+                  <a href="{% url 'eleves:detail' eleve.pk %}"
+                     class="text-decoration-none">
+                    {{ eleve.nom_complet }}
+                  </a>
+                </td>
+                <td class="text-center">
+                  <span class="badge bg-danger">{{ eleve.nb_absences }}</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-3">Aucune donnée disponible.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {# ── Liens rapides vers les modules ──────────────────── #}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Accès rapides</h6></div>
+      <div class="card-body">
+        <div class="row g-2">
+          {% url 'eleves:liste' as url_eleves %}
+          {% url 'notes:dashboard' as url_notes %}
+          {% url 'presences:dashboard' as url_presences %}
+          {% url 'scolarite:dashboard' as url_scolarite %}
+          {% url 'paie:dashboard' as url_paie %}
+          {% url 'personnel:dashboard' as url_personnel %}
+
+          {% for lien in lien_list|default:"" %}{% endfor %}
+
+          <div class="col-6">
+            <a href="{{ url_eleves }}" class="btn btn-outline-primary w-100 btn-sm">
+              <i class="bi bi-people"></i> Élèves
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{{ url_notes }}" class="btn btn-outline-warning w-100 btn-sm">
+              <i class="bi bi-file-text"></i> Notes
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{{ url_presences }}" class="btn btn-outline-info w-100 btn-sm">
+              <i class="bi bi-clipboard-check"></i> Présences
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{{ url_scolarite }}" class="btn btn-outline-success w-100 btn-sm">
+              <i class="bi bi-cash"></i> Scolarité
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{{ url_paie }}" class="btn btn-outline-secondary w-100 btn-sm">
+              <i class="bi bi-wallet2"></i> Paie
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{{ url_personnel }}" class="btn btn-outline-dark w-100 btn-sm">
+              <i class="bi bi-person-badge"></i> Personnel
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Chart.js : chargement des graphiques ─────────────── #}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ──────────────────────────────────────────────────────────
+// Graphique 1 : Moyennes par classe (barres horizontales)
+// ──────────────────────────────────────────────────────────
+const ctxResultats = document.getElementById('chartResultats').getContext('2d');
+const chartResultats = new Chart(ctxResultats, {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Moyenne', data: [], backgroundColor: '#3498db' }] },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { min: 0, max: 20, ticks: { stepSize: 2 } } }
+  }
+});
+
+function chargerResultats(periodeId) {
+  let url = "{% url 'statistiques:api_resultats' %}";
+  if (periodeId) url += `?periode=${periodeId}`;
+
+  fetch(url)
+    .then(r => r.json())
+    .then(data => {
+      chartResultats.data.labels   = data.labels;
+      chartResultats.data.datasets[0].data = data.moyennes;
+      chartResultats.update();
+    });
+}
+chargerResultats('');
+
+document.getElementById('selectPeriode').addEventListener('change', function() {
+  chargerResultats(this.value);
+});
+
+// ──────────────────────────────────────────────────────────
+// Graphique 2 : Recouvrement par niveau (barres groupées)
+// ──────────────────────────────────────────────────────────
+const ctxRecouvrement = document.getElementById('chartRecouvrement').getContext('2d');
+const chartRecouvrement = new Chart(ctxRecouvrement, {
+  type: 'bar',
+  data: {
+    labels: [],
+    datasets: [
+      { label: 'Dû (FCFA)', data: [], backgroundColor: '#e74c3c60', borderColor: '#e74c3c', borderWidth: 1 },
+      { label: 'Payé (FCFA)', data: [], backgroundColor: '#2ecc7160', borderColor: '#2ecc71', borderWidth: 1 },
+    ]
+  },
+  options: { responsive: true, scales: { y: { beginAtZero: true } } }
+});
+
+fetch("{% url 'statistiques:api_recouvrement' %}")
+  .then(r => r.json())
+  .then(data => {
+    chartRecouvrement.data.labels              = data.labels;
+    chartRecouvrement.data.datasets[0].data   = data.dus;
+    chartRecouvrement.data.datasets[1].data   = data.payes;
+    chartRecouvrement.update();
+  });
+
+// ──────────────────────────────────────────────────────────
+// Graphique 3 : Présences (camembert)
+// ──────────────────────────────────────────────────────────
+const ctxPresences = document.getElementById('chartPresences').getContext('2d');
+new Chart(ctxPresences, {
+  type: 'doughnut',
+  data: {
+    labels: ['Présents', 'Absents', 'Retards'],
+    datasets: [{
+      data: [{{ presences.presents }}, {{ presences.absents }}, {{ presences.retards }}],
+      backgroundColor: ['#2ecc71', '#e74c3c', '#f39c12'],
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+
+// ──────────────────────────────────────────────────────────
+// Graphique 4 : Masse salariale mensuelle (courbe)
+// ──────────────────────────────────────────────────────────
+const ctxSalaires = document.getElementById('chartSalaires').getContext('2d');
+const chartSalaires = new Chart(ctxSalaires, {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'Masse salariale (FCFA)',
+      data: [],
+      borderColor: '#9b59b6',
+      backgroundColor: '#9b59b620',
+      fill: true,
+      tension: 0.4,
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+fetch("{% url 'statistiques:api_salaires' %}?annee={{ annee.libelle|slice:':4' }}")
+  .then(r => r.json())
+  .then(data => {
+    chartSalaires.data.labels                 = data.labels;
+    chartSalaires.data.datasets[0].data       = data.totaux;
+    chartSalaires.update();
+  });
+</script>
+
+{% endif %}
+
+{% endblock %}

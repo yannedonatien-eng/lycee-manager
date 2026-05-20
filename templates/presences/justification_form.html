@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Justifier une absence{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Justifier une absence</h1>
+  <a href="{% url 'presences:justifications' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="row justify-content-center"><div class="col-md-6"><div class="card"><div class="card-body">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}<div class="mb-3"><label class="form-label fw-medium">{{ field.label }}</label>
+    {{ field }}{% if field.errors %}<div class="text-danger small">{{ field.errors.0 }}</div>{% endif %}</div>{% endfor %}
+    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer</button>
+  </form>
+</div></div></div></div>
+
+{% endblock %}

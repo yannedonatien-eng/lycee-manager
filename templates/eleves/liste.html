@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{# templates/eleves/liste.html — Page de liste des élèves #}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── En-tête de page ─────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ titre_page }}</h1>
+    {# {{ titre_page }} → la variable envoyée depuis la vue #}
+    <small class="text-muted">
+      {{ total_eleves }} élève{{ total_eleves|pluralize }} actif{{ total_eleves|pluralize }}
+      {# |pluralize → filtre Django : ajoute 's' si la valeur > 1 #}
+      {% if annee_active %}— Année {{ annee_active }}{% endif %}
+    </small>
+  </div>
+  {# Bouton visible uniquement aux admins et censeurs #}
+  {% if request.user.peut_gerer_notes %}
+  <a href="{% url 'eleves:ajouter' %}" class="btn btn-primary">
+    {# {% url 'eleves:ajouter' %} → génère l'URL /eleves/ajouter/ #}
+    <i class="bi bi-person-plus"></i> Ajouter un élève
+  </a>
+  {% endif %}
+</div>
+
+{# ── Messages flash (succès, erreurs) ─────────────────── #}
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ── Formulaire de recherche et filtres ───────────────── #}
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="get" action="{% url 'eleves:liste' %}">
+      {# Filtres via GET : /eleves/?q=kaboré&classe=3&statut=actif #}
+      <div class="row g-2">
+        <div class="col-md-5">
+          {{ form.q }}
+        </div>
+        <div class="col-md-2">
+          {{ form.classe }}
+        </div>
+        <div class="col-md-2">
+          {{ form.statut }}
+        </div>
+        <div class="col-md-1">
+          {{ form.sexe }}
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-outline-secondary w-100">
+            <i class="bi bi-search"></i> Filtrer
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ── Tableau des élèves ────────────────────────────────── #}
+{% if eleves %}
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Photo</th>
+              <th>Matricule</th>
+              <th>Nom complet</th>
+              <th>Classe</th>
+              <th>Sexe</th>
+              <th>Âge</th>
+              <th>Statut</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for eleve in eleves %}
+            {# ↑ boucle sur la liste des élèves envoyée par la vue #}
+            <tr>
+              <td>
+                {% if eleve.photo %}
+                  <img src="{{ eleve.photo.url }}"
+                       alt="Photo de {{ eleve.nom_complet }}"
+                       style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+                {% else %}
+                  {# Avatar avec initiales si pas de photo #}
+                  <div class="rounded-circle bg-secondary d-flex align-items-center
+                              justify-content-center text-white"
+                       style="width:36px;height:36px;font-size:12px">
+                    {{ eleve.nom|first }}{{ eleve.prenom|first }}
+                    {# |first → filtre Django : retourne le premier caractère #}
+                  </div>
+                {% endif %}
+              </td>
+
+              <td>
+                <code class="text-muted small">{{ eleve.matricule }}</code>
+              </td>
+
+              <td>
+                <a href="{{ eleve.get_absolute_url }}" class="fw-medium text-decoration-none">
+                  {# get_absolute_url() → méthode définie dans le modèle #}
+                  {{ eleve.nom }} {{ eleve.prenom }}
+                </a>
+              </td>
+
+              <td>
+                {% with classe=eleve.classe_actuelle %}
+                {# {% with %} : crée une variable temporaire dans le template #}
+                  {% if classe %}
+                    <span class="badge bg-primary">{{ classe.nom_complet }}</span>
+                  {% else %}
+                    <span class="text-muted small">Non inscrit(e)</span>
+                  {% endif %}
+                {% endwith %}
+              </td>
+
+              <td>
+                {% if eleve.sexe == 'M' %}
+                  <i class="bi bi-gender-male text-primary" title="Masculin"></i>
+                {% else %}
+                  <i class="bi bi-gender-female text-danger" title="Féminin"></i>
+                {% endif %}
+              </td>
+
+              <td class="text-muted small">{{ eleve.age }} ans</td>
+
+              <td>
+                {# Affichage du statut avec des classes Bootstrap #}
+                {% if eleve.statut == 'actif' %}
+                  <span class="badge bg-success">Actif</span>
+                {% elif eleve.statut == 'transfere' %}
+                  <span class="badge bg-info">Transféré</span>
+                {% elif eleve.statut == 'exclu' %}
+                  <span class="badge bg-danger">Exclu</span>
+                {% else %}
+                  <span class="badge bg-secondary">{{ eleve.get_statut_display }}</span>
+                  {# get_statut_display → méthode auto Django pour les choices #}
+                {% endif %}
+              </td>
+
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{{ eleve.get_absolute_url }}"
+                     class="btn btn-outline-primary" title="Voir la fiche">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  {% if request.user.peut_gerer_notes %}
+                  <a href="{% url 'eleves:modifier' eleve.pk %}"
+                     class="btn btn-outline-secondary" title="Modifier">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ── Pagination ─────────────────────────────────────── #}
+  {% if is_paginated %}
+  {# is_paginated → variable auto de ListView (True si plusieurs pages) #}
+  <nav class="mt-3" aria-label="Pagination">
+    <ul class="pagination justify-content-center">
+
+      {% if page_obj.has_previous %}
+      {# page_obj → variable auto de ListView contenant infos de pagination #}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">
+           {# request.GET.urlencode → conserve les filtres dans l'URL de pagination #}
+          Précédent
+        </a>
+      </li>
+      {% endif %}
+
+      <li class="page-item active">
+        <span class="page-link">
+          Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+        </span>
+      </li>
+
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">
+          Suivant
+        </a>
+      </li>
+      {% endif %}
+
+    </ul>
+  </nav>
+  {% endif %}
+
+{% else %}
+  {# ── Aucun résultat ───────────────────────────────────── #}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-person-x display-4"></i>
+    <p class="mt-3">Aucun élève trouvé.</p>
+    {% if request.GET.q %}
+      <a href="{% url 'eleves:liste' %}" class="btn btn-outline-secondary btn-sm">
+        Effacer la recherche
+      </a>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,49 @@
+[
+  {
+    "model": "core.anneescolaire",
+    "pk": 1,
+    "fields": {
+      "libelle": "2024-2025",
+      "date_debut": "2024-10-01",
+      "date_fin": "2025-07-31",
+      "active": true,
+      "created_at": "2024-10-01T00:00:00Z",
+      "updated_at": "2024-10-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 1,
+    "fields": { "nom": "6EME", "ordre": 1 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 2,
+    "fields": { "nom": "5EME", "ordre": 2 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 3,
+    "fields": { "nom": "4EME", "ordre": 3 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 4,
+    "fields": { "nom": "3EME", "ordre": 4 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 5,
+    "fields": { "nom": "2NDE", "ordre": 5 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 6,
+    "fields": { "nom": "1ERE", "ordre": 6 }
+  },
+  {
+    "model": "eleves.niveau",
+    "pk": 7,
+    "fields": { "nom": "TLE", "ordre": 7 }
+  }
+]

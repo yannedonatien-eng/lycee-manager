@@ -1,0 +1,86 @@
+[
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 1,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 1,
+      "montant_total": "45000",
+      "frais_inscription": "5000",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 6ème — inclut manuels et fournitures de base"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 2,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 2,
+      "montant_total": "45000",
+      "frais_inscription": "5000",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 5ème"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 3,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 3,
+      "montant_total": "50000",
+      "frais_inscription": "5000",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 4ème"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 4,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 4,
+      "montant_total": "55000",
+      "frais_inscription": "5000",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 3ème — inclut frais BEPC"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 5,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 5,
+      "montant_total": "65000",
+      "frais_inscription": "7500",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 2nde"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 6,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 6,
+      "montant_total": "75000",
+      "frais_inscription": "7500",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité 1ère"
+    }
+  },
+  {
+    "model": "scolarite.tarifscolarite",
+    "pk": 7,
+    "fields": {
+      "annee_scolaire": 1,
+      "niveau": 7,
+      "montant_total": "85000",
+      "frais_inscription": "10000",
+      "nb_tranches": 3,
+      "description": "Frais de scolarité Terminale — inclut frais BAC"
+    }
+  }
+]

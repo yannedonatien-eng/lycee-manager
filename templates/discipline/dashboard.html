@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titre %}Discipline & Sanctions{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Discipline & Sanctions</h1>
+  <a href="{% url 'discipline:incident_signaler' %}" class="btn btn-danger btn-sm">
+    <i class="bi bi-exclamation-triangle"></i> Signaler un incident
+  </a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card text-center h-100 {% if stats.nb_non_traites > 0 %}border-warning{% endif %}"><div class="card-body">
+    <div class="h4 fw-bold {% if stats.nb_non_traites > 0 %}text-warning{% endif %}">{{ stats.nb_non_traites }}</div>
+    <div class="text-muted small">Incidents en attente</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body">
+    <div class="h4 fw-bold text-secondary">{{ stats.nb_incidents }}</div>
+    <div class="text-muted small">Total incidents</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center h-100 border-danger"><div class="card-body">
+    <div class="h4 fw-bold text-danger">{{ stats.nb_exclusions }}</div>
+    <div class="text-muted small">Exclusions en cours</div>
+  </div></div></div>
+  <div class="col-6 col-md-3"><div class="card text-center h-100"><div class="card-body">
+    <div class="h4 fw-bold text-primary">{{ stats.nb_convocations }}</div>
+    <div class="text-muted small">Convocations en attente</div>
+  </div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <h6 class="mb-0">Incidents récents non traités</h6>
+        <a href="{% url 'discipline:incidents' %}" class="btn btn-outline-secondary btn-sm">Tous</a>
+      </div>
+      <div class="card-body p-0">
+        {% for incident in incidents_recents %}
+        <div class="d-flex align-items-center gap-3 p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="flex-grow-1">
+            <a href="{% url 'discipline:incident_detail' incident.pk %}" class="fw-medium text-decoration-none">
+              {{ incident.eleve.nom_complet }}
+            </a>
+            <div class="text-muted small">
+              {{ incident.get_type_incident_display }}
+              — {{ incident.date_incident|date:"d/m/Y" }}
+              {% if incident.lieu %}— {{ incident.lieu }}{% endif %}
+            </div>
+          </div>
+          <span class="badge {% if incident.gravite == 4 %}bg-danger{% elif incident.gravite == 3 %}bg-warning text-dark{% elif incident.gravite == 2 %}bg-info{% else %}bg-secondary{% endif %}">
+            {{ incident.get_gravite_display }}
+          </span>
+        </div>
+        {% empty %}
+        <div class="text-center py-4 text-muted">
+          <i class="bi bi-check-circle text-success display-6"></i>
+          <p class="mt-2">Aucun incident en attente.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Élèves récidivistes</h6></div>
+      <div class="card-body p-0">
+        {% for eleve in recidivistes %}
+        <div class="d-flex align-items-center justify-content-between p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <a href="{% url 'discipline:fiche_eleve' eleve.pk %}" class="text-decoration-none fw-medium">
+            {{ eleve.nom_complet }}
+          </a>
+          <span class="badge bg-danger">{{ eleve.nb_incidents }} incidents</span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucun récidiviste.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

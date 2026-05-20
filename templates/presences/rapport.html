@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Rapport de présence{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Rapport de présence</h1>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Élève</th><th class="text-center">Présences</th><th class="text-center">Absences</th><th class="text-center">Retards</th><th class="text-center">Taux</th></tr>
+      </thead>
+      <tbody>
+        {% for stat in stats %}
+        <tr>
+          <td class="fw-medium">{{ stat.eleve.nom }} {{ stat.eleve.prenom }}</td>
+          <td class="text-center text-success">{{ stat.presents }}</td>
+          <td class="text-center text-danger">{{ stat.absents }}</td>
+          <td class="text-center text-warning">{{ stat.retards }}</td>
+          <td class="text-center"><span class="badge {% if stat.taux >= 90 %}bg-success{% elif stat.taux >= 75 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+            {{ stat.taux }}%
+          </span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucune donnée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

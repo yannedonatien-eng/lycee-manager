@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titre %}Examens officiels{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Examens Officiels</h1>
+    <small class="text-muted">BEPC & BAC — {{ annee }}</small>
+  </div>
+  <a href="{% url 'examens:session_creer' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus"></i> Nouvelle session
+  </a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="h4 fw-bold text-primary">{{ stats.nb_sessions }}</div>
+      <div class="text-muted small">Sessions</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center"><div class="card-body">
+      <div class="h4 fw-bold text-warning">{{ stats.nb_candidats }}</div>
+      <div class="text-muted small">Candidats inscrits</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-center border-success"><div class="card-body">
+      <div class="h4 fw-bold text-success">{{ stats.nb_admis }}</div>
+      <div class="text-muted small">Admis</div>
+    </div></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-header"><h6 class="mb-0">Sessions de l'année</h6></div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Session</th><th>Type</th><th class="text-center">Candidats</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td class="fw-medium">{{ s.libelle }}</td>
+          <td>{{ s.get_type_examen_display }}</td>
+          <td class="text-center"><span class="badge bg-primary">{{ s.nb }}</span></td>
+          <td><span class="badge bg-secondary" style="font-size:11px">{{ s.get_statut_display }}</span></td>
+          <td><a href="{% url 'examens:session_detail' s.pk %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-eye"></i>
+          </a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">
+          Aucune session créée. <a href="{% url 'examens:session_creer' %}">Créer la première</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

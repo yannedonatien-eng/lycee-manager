@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── En-tête ───────────────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-0">{{ titre_page }}</h1>
+    <div class="text-muted small mt-1">
+      <span class="badge bg-primary">{{ matiere.nom }}</span>
+      <span class="badge bg-secondary ms-1">{{ classe }}</span>
+      <span class="badge bg-info ms-1">{{ periode }}</span>
+      <span class="ms-2">
+        {{ params.type_evaluation }} — {{ params.date_evaluation }}
+        — Notée sur {{ params.note_sur }} — Coeff {{ params.coefficient }}
+      </span>
+    </div>
+  </div>
+  <a href="{% url 'notes:filtre_saisie' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Recommencer
+  </a>
+</div>
+
+{# Messages flash #}
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ── Formulaire de saisie ─────────────────────────────── #}
+<form method="post">
+  {% csrf_token %}
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width:40px">#</th>
+              <th>Élève</th>
+              <th style="width:120px" class="text-center">
+                Note /{{ params.note_sur }}
+              </th>
+              <th class="text-center text-muted small">Note existante</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            {% for data in eleves_data %}
+            <tr>
+              <td class="text-muted small align-middle">{{ forloop.counter }}</td>
+
+              <td class="align-middle">
+                <div class="fw-medium">
+                  {{ data.eleve.nom }} {{ data.eleve.prenom }}
+                </div>
+                <div class="text-muted" style="font-size:11px">
+                  {{ data.eleve.matricule }}
+                </div>
+              </td>
+
+              <td class="align-middle text-center">
+                {#
+                  On utilise un champ HTML simple nommé "note_<id>"
+                  plutôt qu'un formset car on n'a pas d'objets Note
+                  existants pour tous les élèves.
+                  La vue POST lit request.POST.get(f'note_{eleve.pk}')
+                #}
+                <input
+                  type="number"
+                  name="note_{{ data.eleve.pk }}"
+                  class="form-control form-control-sm text-center"
+                  min="0"
+                  max="{{ params.note_sur }}"
+                  step="0.25"
+                  style="width:90px;margin:auto"
+                  {% if data.note_existante %}
+                    value="{{ data.note_existante.valeur }}"
+                  {% endif %}
+                  placeholder="—"
+                >
+              </td>
+
+              <td class="align-middle text-center text-muted small">
+                {% if data.note_existante %}
+                  <span class="badge
+                    {% if data.note_existante.valeur >= 10 %}bg-success
+                    {% else %}bg-danger{% endif %}">
+                    {{ data.note_existante.valeur }}/{{ data.note_existante.note_sur }}
+                  </span>
+                  <div style="font-size:10px">{{ data.note_existante.date_evaluation }}</div>
+                {% else %}
+                  <span class="text-muted">Aucune</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                Aucun élève inscrit dans cette classe.
+              </td>
+            </tr>
+            {% endfor %}
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {# ── Boutons ───────────────────────────────────────────── #}
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-save"></i> Enregistrer les notes
+    </button>
+    <a href="{% url 'notes:releve_classe' classe.pk %}"
+       class="btn btn-outline-secondary">
+      Voir le relevé de la classe
+    </a>
+  </div>
+
+</form>
+
+{# ── JavaScript : raccourcis clavier ──────────────────── #}
+<script>
+/**
+ * Permet de naviguer entre les champs de note avec la touche Tab
+ * et de valider avec Entrée (sans soumettre le formulaire).
+ * Améliore la rapidité de saisie pour l'enseignant.
+ */
+document.addEventListener('DOMContentLoaded', function() {
+  const inputs = document.querySelectorAll('input[type="number"]');
+
+  inputs.forEach(function(input, index) {
+    input.addEventListener('keydown', function(e) {
+      // Entrée → passe au champ suivant
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const suivant = inputs[index + 1];
+        if (suivant) suivant.focus();
+      }
+    });
+
+    // Colore le fond selon la note saisie
+    input.addEventListener('input', function() {
+      const valeur  = parseFloat(this.value);
+      const noteMax = parseFloat(this.max);
+      if (!isNaN(valeur)) {
+        this.style.background = valeur >= noteMax / 2 ? '#d1e7dd' : '#f8d7da';
+        // ↑ Vert si >= 10/20, rouge sinon
+      } else {
+        this.style.background = '';
+      }
+    });
+
+    // Déclenche la coloration si une valeur est déjà là (rechargement)
+    if (input.value) input.dispatchEvent(new Event('input'));
+  });
+});
+</script>
+
+{% endblock %}

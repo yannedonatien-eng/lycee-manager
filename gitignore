@@ -1,0 +1,37 @@
+# ============================================================
+#  .gitignore — fichiers à NE PAS envoyer sur Git
+# ============================================================
+
+# Variables d'environnement (contient des mots de passe !)
+.env
+
+# Environnement virtuel Python
+venv/
+env/
+.venv/
+
+# Fichiers compilés Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Base de données SQLite (développement)
+*.sqlite3
+
+# Fichiers uploadés par les utilisateurs
+media/
+
+# Fichiers statiques collectés (générés automatiquement)
+staticfiles/
+
+# Éditeurs de code
+.vscode/
+.idea/
+*.swp
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+logs/

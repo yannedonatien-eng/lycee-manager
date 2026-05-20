@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titre %}Mes notifications{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Notifications</h1>
+    {% if nb_non_lues > 0 %}<span class="badge bg-danger">{{ nb_non_lues }} non lue(s)</span>{% endif %}
+  </div>
+  {% if nb_non_lues > 0 %}
+  <form method="post" action="{% url 'communication:notifs_lues' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-check-all"></i> Tout marquer comme lu
+    </button>
+  </form>
+  {% endif %}
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    {% for notif in notifications %}
+    <div class="d-flex align-items-start gap-3 p-3 {% if not forloop.last %}border-bottom{% endif %}
+                {% if not notif.lu %}bg-primary bg-opacity-10{% endif %}">
+      <i class="bi bi-bell{% if not notif.lu %}-fill text-primary{% else %} text-muted{% endif %} mt-1"></i>
+      <div class="flex-grow-1">
+        <div class="fw-medium">{{ notif.titre }}</div>
+        <div class="text-muted small">{{ notif.message }}</div>
+        <div class="text-muted" style="font-size:11px">{{ notif.created_at|date:"d/m/Y à H:i" }}</div>
+      </div>
+      {% if notif.lien %}
+      <a href="{{ notif.lien }}" class="btn btn-outline-primary btn-sm">Voir</a>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-bell display-4"></i>
+      <p class="mt-3">Aucune notification.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}

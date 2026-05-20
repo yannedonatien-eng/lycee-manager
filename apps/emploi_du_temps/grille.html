@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block titre %}Emploi du temps{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Emploi du temps</h1>
+    {% if classe %}
+      <small class="text-muted">{{ classe }} — {{ annee_active }}</small>
+    {% endif %}
+  </div>
+  {% if request.user.peut_gerer_notes %}
+  <a href="{% url 'emploi_du_temps:creneau_ajouter' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> Ajouter un créneau
+  </a>
+  {% endif %}
+</div>
+
+{# Messages flash #}
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ── Filtre par classe ─────────────────────────────────── #}
+<div class="card mb-4">
+  <div class="card-body py-2">
+    <form method="get" class="d-flex align-items-center gap-3">
+      <label class="form-label mb-0 text-nowrap fw-medium">Classe :</label>
+      {{ form.classe }}
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Afficher</button>
+      <a href="{% url 'emploi_du_temps:matieres' %}" class="btn btn-outline-info btn-sm ms-auto">
+        <i class="bi bi-book"></i> Matières
+      </a>
+      <a href="{% url 'emploi_du_temps:salles' %}" class="btn btn-outline-info btn-sm">
+        <i class="bi bi-building"></i> Salles
+      </a>
+      <a href="{% url 'emploi_du_temps:horaires' %}" class="btn btn-outline-info btn-sm">
+        <i class="bi bi-clock"></i> Horaires
+      </a>
+    </form>
+  </div>
+</div>
+
+{# ── Grille de l'emploi du temps ──────────────────────── #}
+{% if grille %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0" style="min-width: 900px">
+
+        {# En-tête : les jours de la semaine #}
+        <thead class="table-dark">
+          <tr>
+            <th style="width:120px" class="text-center">Horaire</th>
+            <th class="text-center">Lundi</th>
+            <th class="text-center">Mardi</th>
+            <th class="text-center">Mercredi</th>
+            <th class="text-center">Jeudi</th>
+            <th class="text-center">Vendredi</th>
+            <th class="text-center">Samedi</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {# Boucle sur chaque créneau horaire (ligne du tableau) #}
+          {% for horaire, jours in grille.items %}
+          <tr style="height: 80px">
+
+            {# Colonne horaire #}
+            <td class="text-center align-middle bg-light" style="font-size:12px">
+              <strong>{{ horaire.nom }}</strong><br>
+              <span class="text-muted">
+                {{ horaire.heure_debut|time:"H:i" }} - {{ horaire.heure_fin|time:"H:i" }}
+              </span>
+            </td>
+
+            {# Colonnes jours (1=Lundi à 6=Samedi) #}
+            {% for num_jour in "123456" %}
+            {% with creneau=jours|get_item:num_jour %}
+            {#
+               ↑ get_item est un filtre personnalisé (templatetags).
+               Il fait : jours[num_jour]
+               On doit le créer (voir plus bas).
+               Alternative simple : on peut passer directement la grille
+               depuis la vue sous forme de liste.
+            #}
+            <td class="align-middle p-1">
+              {% if creneau %}
+              {# Case avec un cours #}
+              <div class="p-2 rounded h-100"
+                   style="background: {{ creneau.matiere.couleur }}20;
+                          border-left: 4px solid {{ creneau.matiere.couleur }}">
+                <div class="fw-medium" style="font-size:13px;color:{{ creneau.matiere.couleur }}">
+                  {{ creneau.matiere.nom }}
+                </div>
+                <div class="text-muted" style="font-size:11px">
+                  <i class="bi bi-person"></i>
+                  {{ creneau.enseignant.user.get_full_name }}
+                </div>
+                {% if creneau.salle %}
+                <div class="text-muted" style="font-size:11px">
+                  <i class="bi bi-geo-alt"></i> {{ creneau.salle.nom }}
+                </div>
+                {% endif %}
+                {% if request.user.peut_gerer_notes %}
+                <div class="mt-1">
+                  <a href="{% url 'emploi_du_temps:creneau_modifier' creneau.pk %}"
+                     class="text-secondary" style="font-size:11px" title="Modifier">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a href="{% url 'emploi_du_temps:creneau_supprimer' creneau.pk %}"
+                     class="text-danger ms-2" style="font-size:11px" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </div>
+                {% endif %}
+              </div>
+              {% else %}
+              {# Case vide #}
+              {% if request.user.peut_gerer_notes %}
+              <div class="text-center text-muted h-100 d-flex align-items-center
+                          justify-content-center" style="opacity:0.3;font-size:20px">
+                +
+              </div>
+              {% endif %}
+              {% endif %}
+            </td>
+            {% endwith %}
+            {% endfor %}
+
+          </tr>
+          {% endfor %}
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+</div>
+
+{% elif classe %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-calendar-x display-4"></i>
+    <p class="mt-3">Aucun créneau défini pour cette classe.</p>
+    <a href="{% url 'emploi_du_temps:creneau_ajouter' %}" class="btn btn-primary btn-sm">
+      Créer le premier créneau
+    </a>
+  </div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-calendar display-4"></i>
+    <p class="mt-3">Sélectionnez une classe pour afficher son emploi du temps.</p>
+  </div>
+{% endif %}
+
+{% endblock %}

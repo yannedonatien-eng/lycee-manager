@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titre %}Frais de scolarité{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Frais de scolarité</h1>
+    <small class="text-muted">Total perçu : {{ total_percu|floatformat:0 }} FCFA</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'scolarite:coris_historique' %}" class="btn btn-outline-warning btn-sm">
+      <i class="bi bi-phone"></i> Historique Coris Money
+    </a>
+    <a href="{% url 'scolarite:initialiser' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-magic"></i> Initialiser
+    </a>
+  </div>
+</div>
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="d-flex gap-2 align-items-end flex-wrap">
+      <div class="flex-grow-1">{{ form.q }}</div>
+      <div>{{ form.classe }}</div>
+      <div>{{ form.statut }}</div>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Filtrer</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Élève</th><th class="text-end">Dû</th><th class="text-end">Payé</th><th class="text-end">Solde</th><th>Taux</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for frais in frais_list %}
+        <tr>
+          <td class="fw-medium">{{ frais.eleve.nom }} {{ frais.eleve.prenom }}</td>
+          <td class="text-end small">{{ frais.montant_du|floatformat:0 }}</td>
+          <td class="text-end small text-success">{{ frais.montant_paye|floatformat:0 }}</td>
+          <td class="text-end small {% if frais.solde_restant > 0 %}text-danger{% else %}text-success{% endif %}">
+            {{ frais.solde_restant|floatformat:0 }}
+          </td>
+          <td>
+            <div class="progress" style="height:6px;width:60px">
+              <div class="progress-bar {% if frais.taux_paiement >= 100 %}bg-success{% elif frais.taux_paiement >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                   style="width:{{ frais.taux_paiement }}%"></div>
+            </div>
+          </td>
+          <td><span class="badge {% if frais.statut == "solde" %}bg-success{% elif frais.statut == "partiel" %}bg-warning text-dark{% elif frais.statut == "exonere" %}bg-info{% else %}bg-danger{% endif %}" style="font-size:10px">
+            {{ frais.get_statut_display }}
+          </span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'scolarite:detail' frais.pk %}" class="btn btn-outline-primary btn-sm" title="Détail">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if frais.solde_restant > 0 %}
+              <a href="{% url 'scolarite:coris_payer' frais.pk %}" class="btn btn-warning btn-sm" title="Payer par Coris Money">
+                <i class="bi bi-phone"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">Aucun résultat.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

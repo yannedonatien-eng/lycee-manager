@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titre %}Détail de la classe{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ classe.nom_complet }}</h1>
+    <small class="text-muted">{{ inscriptions|length }} élève(s) inscrit(s)</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'notes:generer_bulletins' classe.pk %}" class="btn btn-success btn-sm">
+      <i class="bi bi-file-text"></i> Générer bulletins
+    </a>
+    <a href="{% url 'eleves:classes' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>Nom complet</th><th>Matricule</th>
+            <th>Sexe</th><th>Statut</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for insc in inscriptions %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td class="fw-medium">{{ insc.eleve.nom }} {{ insc.eleve.prenom }}</td>
+            <td><code class="small">{{ insc.eleve.matricule }}</code></td>
+            <td>{{ insc.eleve.get_sexe_display }}</td>
+            <td><span class="badge {% if insc.actif %}bg-success{% else %}bg-secondary{% endif %}">
+              {% if insc.actif %}Actif{% else %}Inactif{% endif %}
+            </span></td>
+            <td><a href="{% url 'eleves:detail' insc.eleve.pk %}" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-eye"></i>
+            </a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">Aucun élève inscrit.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+[
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 1,
+    "fields": {
+      "code": "SAL_BASE",
+      "nom": "Salaire de base",
+      "type_rubrique": "gain",
+      "mode_calcul": "fixe",
+      "montant_fixe": "0",
+      "taux_pourcentage": "0.00",
+      "est_imposable": true,
+      "est_soumis_cnss": true,
+      "ordre_affichage": 1,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 2,
+    "fields": {
+      "code": "PRIME_ANC",
+      "nom": "Prime d'ancienneté",
+      "type_rubrique": "gain",
+      "mode_calcul": "formule",
+      "montant_fixe": "0",
+      "taux_pourcentage": "2.00",
+      "est_imposable": true,
+      "est_soumis_cnss": true,
+      "ordre_affichage": 10,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 3,
+    "fields": {
+      "code": "IND_LOGEMENT",
+      "nom": "Indemnité de logement",
+      "type_rubrique": "gain",
+      "mode_calcul": "fixe",
+      "montant_fixe": "15000",
+      "taux_pourcentage": "0.00",
+      "est_imposable": false,
+      "est_soumis_cnss": false,
+      "ordre_affichage": 20,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 4,
+    "fields": {
+      "code": "IND_TRANSPORT",
+      "nom": "Indemnité de transport",
+      "type_rubrique": "gain",
+      "mode_calcul": "fixe",
+      "montant_fixe": "10000",
+      "taux_pourcentage": "0.00",
+      "est_imposable": false,
+      "est_soumis_cnss": false,
+      "ordre_affichage": 30,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 5,
+    "fields": {
+      "code": "IND_RESPONSABILITE",
+      "nom": "Indemnité de responsabilité",
+      "type_rubrique": "gain",
+      "mode_calcul": "fixe",
+      "montant_fixe": "20000",
+      "taux_pourcentage": "0.00",
+      "est_imposable": true,
+      "est_soumis_cnss": true,
+      "ordre_affichage": 40,
+      "est_active": false
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 6,
+    "fields": {
+      "code": "HEURES_SUP",
+      "nom": "Heures supplémentaires",
+      "type_rubrique": "gain",
+      "mode_calcul": "formule",
+      "montant_fixe": "0",
+      "taux_pourcentage": "0.00",
+      "est_imposable": true,
+      "est_soumis_cnss": true,
+      "ordre_affichage": 50,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 7,
+    "fields": {
+      "code": "RET_CNSS",
+      "nom": "Cotisation CNSS (5,5%)",
+      "type_rubrique": "retenue",
+      "mode_calcul": "formule",
+      "montant_fixe": "0",
+      "taux_pourcentage": "5.50",
+      "est_imposable": false,
+      "est_soumis_cnss": false,
+      "ordre_affichage": 90,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 8,
+    "fields": {
+      "code": "RET_ABSENCE",
+      "nom": "Retenue absences non justifiées",
+      "type_rubrique": "retenue",
+      "mode_calcul": "formule",
+      "montant_fixe": "0",
+      "taux_pourcentage": "0.00",
+      "est_imposable": false,
+      "est_soumis_cnss": false,
+      "ordre_affichage": 95,
+      "est_active": true
+    }
+  },
+  {
+    "model": "paie.rubriquepaie",
+    "pk": 9,
+    "fields": {
+      "code": "RET_AVANCE",
+      "nom": "Retenue avance sur salaire",
+      "type_rubrique": "retenue",
+      "mode_calcul": "fixe",
+      "montant_fixe": "0",
+      "taux_pourcentage": "0.00",
+      "est_imposable": false,
+      "est_soumis_cnss": false,
+      "ordre_affichage": 98,
+      "est_active": true
+    }
+  }
+]

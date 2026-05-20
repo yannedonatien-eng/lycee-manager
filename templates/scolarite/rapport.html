@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titre %}Rapport de recouvrement{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Rapport de recouvrement</h1>
+    <small class="text-muted">{{ annee }}</small>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Classe</th><th class="text-center">Élèves</th><th class="text-end">Dû</th><th class="text-end">Perçu</th><th class="text-end">Solde</th><th>Taux</th><th class="text-center">Soldés</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rapport %}
+        <tr>
+          <td class="fw-medium">{{ r.classe }}</td>
+          <td class="text-center">{{ r.nb_eleves }}</td>
+          <td class="text-end small">{{ r.total_du|floatformat:0 }}</td>
+          <td class="text-end small text-success">{{ r.total_paye|floatformat:0 }}</td>
+          <td class="text-end small text-danger">{{ r.solde|floatformat:0 }}</td>
+          <td style="width:120px">
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:8px">
+                <div class="progress-bar {% if r.taux >= 80 %}bg-success{% elif r.taux >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                     style="width:{{ r.taux }}%"></div>
+              </div>
+              <small>{{ r.taux }}%</small>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-success">{{ r.nb_soldes }}</span>
+            <span class="text-muted small">/{{ r.nb_eleves }}</span>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">Aucune donnée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

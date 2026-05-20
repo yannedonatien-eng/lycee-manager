@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titre %}Catalogue des ouvrages{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Catalogue des ouvrages</h1>
+    <small class="text-muted">{{ paginator.count }} ouvrage(s)</small>
+  </div>
+  <a href="{% url 'bibliotheque:ouvrage_ajouter' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus"></i> Ajouter
+  </a>
+</div>
+<div class="card mb-3"><div class="card-body py-2">
+  <form method="get" class="d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Titre, auteur, ISBN...">
+    <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-search"></i></button>
+  </form>
+</div></div>
+<div class="card"><div class="card-body p-0">
+  <table class="table table-hover mb-0">
+    <thead class="table-light"><tr><th>Titre</th><th>Auteur</th><th>Type</th><th class="text-center">Dispo</th><th></th></tr></thead>
+    <tbody>
+      {% for ouvrage in ouvrages %}
+      <tr>
+        <td class="fw-medium">{{ ouvrage.titre }}</td>
+        <td class="small text-muted">{{ ouvrage.auteur|default:"—" }}</td>
+        <td><span class="badge bg-light text-dark" style="font-size:11px">{{ ouvrage.get_type_ouvrage_display }}</span></td>
+        <td class="text-center">
+          {% if ouvrage.est_disponible %}
+            <span class="badge bg-success">{{ ouvrage.nb_disponibles }}/{{ ouvrage.nb_exemplaires }}</span>
+          {% else %}
+            <span class="badge bg-danger">0/{{ ouvrage.nb_exemplaires }}</span>
+          {% endif %}
+        </td>
+        <td><a href="{% url 'bibliotheque:pret_creer' %}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-book"></i> Prêt
+        </a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-center text-muted py-3">Aucun ouvrage.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% endblock %}

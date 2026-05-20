@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── En-tête du bulletin ───────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <div>
+    <h1 class="h4 mb-0">{{ titre_page }}</h1>
+    <div class="text-muted small">
+      {{ bulletin.classe }} — {{ bulletin.periode }}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'notes:liste_bulletins' bulletin.classe.pk bulletin.periode.pk %}"
+       class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+</div>
+
+{# ── Carte principale du bulletin ─────────────────────── #}
+<div class="card mb-4" style="border:2px solid #dee2e6">
+
+  {# En-tête avec infos élève #}
+  <div class="card-header bg-primary text-white">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h5 class="mb-0">
+          {{ bulletin.eleve.nom }} {{ bulletin.eleve.prenom }}
+        </h5>
+        <small>
+          Matricule : {{ bulletin.eleve.matricule }}
+          | Classe : {{ bulletin.classe.nom_complet }}
+          | {{ bulletin.periode }}
+        </small>
+      </div>
+      <div class="col-md-4 text-end">
+        {% if bulletin.rang %}
+        <div style="font-size:13px">
+          Rang : <strong>{{ bulletin.rang }}</strong>/{{ bulletin.effectif_classe }}
+        </div>
+        {% endif %}
+        {% if bulletin.mention %}
+        <span class="badge bg-warning text-dark">
+          {{ bulletin.get_mention_display }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+
+    {# ── Tableau des matières ──────────────────────────── #}
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Matière</th>
+            <th class="text-center">Coeff</th>
+            <th class="text-center">Moyenne</th>
+            <th class="text-center">Rang</th>
+            <th class="text-center">Moy. classe</th>
+            <th class="text-center">Max</th>
+            <th class="text-center">Min</th>
+            <th>Appréciation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in lignes %}
+          <tr>
+            <td class="fw-medium">{{ ligne.matiere.nom }}</td>
+
+            <td class="text-center text-muted small">
+              {{ ligne.matiere.coefficient }}
+            </td>
+
+            <td class="text-center fw-bold
+              {% if ligne.moyenne %}
+                {% if ligne.moyenne >= 10 %}text-success
+                {% elif ligne.moyenne >= 7 %}text-warning
+                {% else %}text-danger{% endif %}
+              {% endif %}">
+              {% if ligne.moyenne %}
+                {{ ligne.moyenne }}/20
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td class="text-center text-muted small">
+              {% if ligne.rang_matiere %}{{ ligne.rang_matiere }}{% else %}—{% endif %}
+            </td>
+
+            <td class="text-center text-muted small">
+              {% if ligne.moyenne_classe %}{{ ligne.moyenne_classe }}{% else %}—{% endif %}
+            </td>
+            <td class="text-center text-muted small">
+              {% if ligne.moyenne_max_classe %}{{ ligne.moyenne_max_classe }}{% else %}—{% endif %}
+            </td>
+            <td class="text-center text-muted small">
+              {% if ligne.moyenne_min_classe %}{{ ligne.moyenne_min_classe }}{% else %}—{% endif %}
+            </td>
+
+            <td class="small text-muted fst-italic">
+              {{ ligne.appreciation|default:"—" }}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-3">
+              Aucune matière dans ce bulletin.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+        {# ── Ligne de total ────────────────────────────── #}
+        <tfoot class="table-dark">
+          <tr>
+            <td colspan="2" class="fw-bold">MOYENNE GÉNÉRALE</td>
+            <td class="text-center fw-bold fs-5">
+              {% if bulletin.moyenne_generale %}
+                {{ bulletin.moyenne_generale }}/20
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              {% if bulletin.rang %}
+                <strong>{{ bulletin.rang }}</strong>/{{ bulletin.effectif_classe }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              {% if bulletin.moyenne_classe %}{{ bulletin.moyenne_classe }}{% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              {% if bulletin.moyenne_max_classe %}{{ bulletin.moyenne_max_classe }}{% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              {% if bulletin.moyenne_min_classe %}{{ bulletin.moyenne_min_classe }}{% else %}—{% endif %}
+            </td>
+            <td>
+              {% if bulletin.mention %}
+                <span class="badge bg-warning text-dark">
+                  {{ bulletin.get_mention_display }}
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    {# ── Appréciation du conseil ───────────────────────── #}
+    <div class="p-3 border-top">
+      <div class="row">
+        <div class="col-md-8">
+          <strong>Appréciation du conseil de classe :</strong>
+          <p class="fst-italic mt-1">
+            {{ bulletin.appreciation_conseil|default:"Non renseignée" }}
+          </p>
+        </div>
+        <div class="col-md-4">
+          <strong>Décision :</strong>
+          <div class="mt-1">
+            <span class="badge
+              {% if bulletin.decision == 'passage' %}bg-success
+              {% elif bulletin.decision == 'redoublement' %}bg-danger
+              {% else %}bg-secondary{% endif %}
+              fs-6">
+              {{ bulletin.get_decision_display }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ── Formulaire appréciation du conseil (admin/censeur) ── #}
+{% if request.user.peut_gerer_paie %}
+<div class="card">
+  <div class="card-header">
+    <h6 class="mb-0">
+      <i class="bi bi-pencil"></i> Modifier l'appréciation du conseil
+    </h6>
+  </div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Appréciation du conseil de classe</label>
+        {{ form_appreciation.appreciation_conseil }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Décision</label>
+        {{ form_appreciation.decision }}
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-save"></i> Enregistrer
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h4 mb-0">{{ titre_page }}</h1>
+  <a href="{% url 'paie:liste_bulletins' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+{# ── Messages ──────────────────────────────────────────── #}
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{# ── Entête du bulletin ────────────────────────────────── #}
+<div class="card mb-4" style="border:2px solid #dee2e6">
+  <div class="card-header bg-dark text-white">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h5 class="mb-0">{{ bulletin.nom_agent }}</h5>
+        <small>
+          {% if bulletin.enseignant %}
+            Enseignant — {{ bulletin.enseignant.specialite|default:"" }}
+            | Mat. : {{ bulletin.enseignant.matricule }}
+          {% else %}
+            {{ bulletin.personnel_admin.get_poste_display }}
+            | Mat. : {{ bulletin.personnel_admin.matricule }}
+          {% endif %}
+        </small>
+      </div>
+      <div class="col-md-4 text-end">
+        <div class="fs-5 fw-bold">{{ bulletin.periode_label }}</div>
+        <span class="badge
+          {% if bulletin.statut == 'paye' %}bg-success
+          {% elif bulletin.statut == 'valide' %}bg-primary
+          {% elif bulletin.statut == 'brouillon' %}bg-secondary
+          {% else %}bg-danger{% endif %}">
+          {{ bulletin.get_statut_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0">
+
+        {# ── Section Gains ─────────────────────────────── #}
+        <thead>
+          <tr class="table-success">
+            <th colspan="3" class="text-success">
+              <i class="bi bi-plus-circle"></i> GAINS
+            </th>
+          </tr>
+          <tr class="table-light">
+            <th>Rubrique</th>
+            <th class="text-end">Montant (FCFA)</th>
+            <th class="text-muted small">Détail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {# Salaire de base toujours en premier #}
+          <tr>
+            <td class="fw-medium">Salaire de base</td>
+            <td class="text-end fw-medium">
+              {{ bulletin.salaire_base|floatformat:0 }}
+            </td>
+            <td class="text-muted small"></td>
+          </tr>
+
+          {# Autres gains (primes, indemnités, heures sup...) #}
+          {% for ligne in gains %}
+          <tr>
+            <td>{{ ligne.rubrique.nom }}</td>
+            <td class="text-end text-success">
+              + {{ ligne.montant|floatformat:0 }}
+            </td>
+            <td class="text-muted small fst-italic">
+              {{ ligne.detail_calcul }}
+            </td>
+          </tr>
+          {% endfor %}
+
+          {# Sous-total gains #}
+          <tr class="table-success fw-bold">
+            <td>TOTAL GAINS</td>
+            <td class="text-end">{{ bulletin.total_gains|floatformat:0 }} FCFA</td>
+            <td></td>
+          </tr>
+        </tbody>
+
+        {# ── Section Retenues ──────────────────────────── #}
+        <thead>
+          <tr class="table-danger">
+            <th colspan="3" class="text-danger">
+              <i class="bi bi-dash-circle"></i> RETENUES
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ligne in retenues %}
+          <tr>
+            <td>{{ ligne.rubrique.nom }}</td>
+            <td class="text-end text-danger">
+              - {{ ligne.montant|floatformat:0 }}
+            </td>
+            <td class="text-muted small fst-italic">
+              {{ ligne.detail_calcul }}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-muted text-center py-2">
+              Aucune retenue
+            </td>
+          </tr>
+          {% endfor %}
+
+          {# Sous-total retenues #}
+          <tr class="table-danger fw-bold">
+            <td>TOTAL RETENUES</td>
+            <td class="text-end">- {{ bulletin.total_retenues|floatformat:0 }} FCFA</td>
+            <td></td>
+          </tr>
+        </tbody>
+
+        {# ── Net à payer ───────────────────────────────── #}
+        <tfoot>
+          <tr class="table-dark">
+            <th class="fs-5">NET À PAYER</th>
+            <th class="text-end fs-5">
+              {{ bulletin.net_a_payer|floatformat:0 }} FCFA
+            </th>
+            <th></th>
+          </tr>
+        </tfoot>
+
+      </table>
+    </div>
+  </div>
+
+  {# ── Informations supplémentaires ─────────────────────── #}
+  {% if bulletin.nb_heures_sup > 0 or bulletin.nb_jours_absence > 0 %}
+  <div class="card-footer text-muted small">
+    {% if bulletin.nb_heures_sup > 0 %}
+      <span class="me-3">
+        <i class="bi bi-clock-history text-warning"></i>
+        {{ bulletin.nb_heures_sup }} heure(s) supplémentaire(s)
+        = {{ bulletin.montant_heures_sup|floatformat:0 }} FCFA
+      </span>
+    {% endif %}
+    {% if bulletin.nb_jours_absence > 0 %}
+      <span>
+        <i class="bi bi-calendar-x text-danger"></i>
+        {{ bulletin.nb_jours_absence }} jour(s) d'absence
+        = -{{ bulletin.montant_retenue_absence|floatformat:0 }} FCFA
+      </span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{# ── Actions ───────────────────────────────────────────── #}
+<div class="card">
+  <div class="card-body d-flex gap-2 flex-wrap">
+
+    {% if bulletin.statut == 'brouillon' %}
+    <form method="post">
+      {% csrf_token %}
+      <button name="action" value="valider" class="btn btn-primary">
+        <i class="bi bi-check-circle"></i> Valider ce bulletin
+      </button>
+    </form>
+    {% endif %}
+
+    {% if bulletin.statut == 'valide' %}
+    <form method="post">
+      {% csrf_token %}
+      <button name="action" value="payer" class="btn btn-success">
+        <i class="bi bi-cash-coin"></i> Marquer comme payé
+      </button>
+    </form>
+    {% endif %}
+
+    {% if bulletin.statut in 'brouillon,valide' %}
+    <form method="post"
+          onsubmit="return confirm('Annuler ce bulletin définitivement ?')">
+      {% csrf_token %}
+      <button name="action" value="annuler" class="btn btn-outline-danger">
+        <i class="bi bi-x-circle"></i> Annuler
+      </button>
+    </form>
+    {% endif %}
+
+    {# Infos de validation #}
+    {% if bulletin.valide_par %}
+    <div class="ms-auto text-muted small align-self-center">
+      Validé par {{ bulletin.valide_par.get_full_name }}
+      le {{ bulletin.date_validation|date:"d/m/Y à H:i" }}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endblock %}

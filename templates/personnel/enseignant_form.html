@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-1">
+        <li class="breadcrumb-item"><a href="{% url 'personnel:enseignants' %}">Enseignants</a></li>
+        {% if enseignant %}
+        <li class="breadcrumb-item">
+          <a href="{% url 'personnel:enseignant_detail' enseignant.pk %}">{{ enseignant.nom_complet }}</a>
+        </li>
+        {% endif %}
+        <li class="breadcrumb-item active">{{ titre_page }}</li>
+      </ol>
+    </nav>
+    <h1 class="h3 mb-0">{{ titre_page }}</h1>
+  </div>
+  <a href="{% url 'personnel:enseignants' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+      {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <div class="row g-4">
+
+    {# ── Colonne gauche ─────────────────────────────────── #}
+    <div class="col-md-8">
+
+      {# Identité (champs User) #}
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h6 class="mb-0"><i class="bi bi-person"></i> Identité</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Nom de famille <span class="text-danger">*</span></label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Prénom(s) <span class="text-danger">*</span></label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Téléphone</label>
+              {{ form.telephone }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Profil professionnel #}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-briefcase"></i> Profil professionnel</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Catégorie professionnelle</label>
+              {{ form.categorie }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Spécialité / Matière principale</label>
+              {{ form.specialite }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Diplôme le plus élevé</label>
+              {{ form.diplome }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Heures de cours / semaine</label>
+              {{ form.heures_semaine }}
+              <div class="form-text">Au-delà des heures réglementaires → heures supplémentaires payées</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Date de prise de service</label>
+              {{ form.date_prise_service }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Date de naissance</label>
+              {{ form.date_naissance }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Informations bancaires #}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-bank"></i> Informations bancaires</h6>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Banque</label>
+              {{ form.banque }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium">Numéro de compte</label>
+              {{ form.numero_compte }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Observations #}
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-chat-text"></i> Observations</h6>
+        </div>
+        <div class="card-body">
+          {{ form.observations }}
+        </div>
+      </div>
+
+    </div>
+
+    {# ── Colonne droite ──────────────────────────────────── #}
+    <div class="col-md-4">
+
+      {# Photo #}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0"><i class="bi bi-camera"></i> Photo</h6>
+        </div>
+        <div class="card-body text-center">
+          {% if enseignant and enseignant.photo %}
+            <img src="{{ enseignant.photo.url }}" alt="Photo actuelle"
+                 class="rounded-circle mb-3"
+                 style="width:100px;height:100px;object-fit:cover">
+            <p class="text-muted small">Photo actuelle</p>
+          {% else %}
+            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center mx-auto mb-3 text-white"
+                 style="width:100px;height:100px;font-size:36px">
+              <i class="bi bi-person"></i>
+            </div>
+          {% endif %}
+          {{ form.photo }}
+          <div class="form-text mt-2">JPG, PNG — max 2 Mo</div>
+        </div>
+      </div>
+
+      {# Récapitulatif si modification #}
+      {% if enseignant %}
+      <div class="card mb-4">
+        <div class="card-header">
+          <h6 class="mb-0">Informations du compte</h6>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0 small">
+            <dt class="col-5 text-muted">Identifiant</dt>
+            <dd class="col-7"><code>{{ enseignant.user.username }}</code></dd>
+            <dt class="col-5 text-muted">Matricule</dt>
+            <dd class="col-7">{{ enseignant.matricule }}</dd>
+            <dt class="col-5 text-muted">Ancienneté</dt>
+            <dd class="col-7">{{ enseignant.anciennete_annees }} an(s)</dd>
+            <dt class="col-5 text-muted">Statut</dt>
+            <dd class="col-7">
+              <span class="badge {% if enseignant.statut == 'actif' %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ enseignant.get_statut_display }}
+              </span>
+            </dd>
+          </dl>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Boutons #}
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-save"></i> {{ titre_bouton|default:"Enregistrer" }}
+        </button>
+        {% if enseignant %}
+        <a href="{% url 'personnel:enseignant_detail' enseignant.pk %}"
+           class="btn btn-outline-secondary">
+          Annuler
+        </a>
+        {% else %}
+        <a href="{% url 'personnel:enseignants' %}" class="btn btn-outline-secondary">
+          Annuler
+        </a>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+</form>
+
+{% endblock %}

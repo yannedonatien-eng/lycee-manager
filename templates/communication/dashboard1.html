@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block titre %}Communication{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Communication</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'communication:annonce_creer' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-megaphone"></i> Nouvelle annonce
+    </a>
+    <a href="{% url 'communication:message_creer' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-envelope-plus"></i> Nouveau message
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <h6 class="mb-0"><i class="bi bi-megaphone"></i> Annonces récentes</h6>
+        <a href="{% url 'communication:annonces' %}" class="btn btn-outline-secondary btn-sm">Toutes</a>
+      </div>
+      <div class="card-body p-0">
+        {% for annonce in annonces %}
+        <div class="p-3 {% if not forloop.last %}border-bottom{% endif %}
+                    {% if annonce.est_epinglee %}bg-warning bg-opacity-10{% endif %}">
+          <div class="d-flex align-items-start justify-content-between">
+            <div>
+              {% if annonce.est_epinglee %}
+                <i class="bi bi-pin-fill text-warning me-1"></i>
+              {% endif %}
+              <a href="{% url 'communication:annonce_detail' annonce.pk %}"
+                 class="fw-medium text-decoration-none">{{ annonce.titre }}</a>
+              <div class="text-muted small mt-1">
+                {{ annonce.auteur.get_full_name }} — {{ annonce.date_publication|date:"d/m/Y H:i" }}
+              </div>
+            </div>
+            <span class="badge
+              {% if annonce.categorie == 'urgent' %}bg-danger
+              {% elif annonce.categorie == 'pedagogique' %}bg-primary
+              {% elif annonce.categorie == 'evenement' %}bg-success
+              {% else %}bg-secondary{% endif %}" style="font-size:11px;white-space:nowrap">
+              {{ annonce.get_categorie_display }}
+            </span>
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-4">Aucune annonce.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between">
+        <h6 class="mb-0"><i class="bi bi-envelope"></i> Messages</h6>
+        <a href="{% url 'communication:boite_reception' %}" class="btn btn-outline-secondary btn-sm">Voir</a>
+      </div>
+      <div class="card-body text-center">
+        {% if messages_non_lus > 0 %}
+        <div class="display-4 fw-bold text-primary">{{ messages_non_lus }}</div>
+        <div class="text-muted">message(s) non lu(s)</div>
+        <a href="{% url 'communication:boite_reception' %}"
+           class="btn btn-primary btn-sm mt-2">Lire mes messages</a>
+        {% else %}
+        <i class="bi bi-envelope-check text-muted display-6"></i>
+        <p class="text-muted mt-2 mb-0">Aucun nouveau message</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <h6 class="mb-0"><i class="bi bi-bell"></i> Notifications</h6>
+        <a href="{% url 'communication:notifications' %}" class="btn btn-outline-secondary btn-sm">Toutes</a>
+      </div>
+      <div class="card-body p-0">
+        {% for notif in notifications %}
+        <div class="p-3 {% if not forloop.last %}border-bottom{% endif %}">
+          <div class="small fw-medium">{{ notif.titre }}</div>
+          <div class="text-muted" style="font-size:11px">{{ notif.created_at|date:"d/m H:i" }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucune notification.</p>
+        {% endfor %}
+      </div>
+      {% if notifications %}
+      <div class="card-footer">
+        <form method="post" action="{% url 'communication:notifs_lues' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+            Tout marquer comme lu
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

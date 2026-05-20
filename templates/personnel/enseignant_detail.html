@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── En-tête ───────────────────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div class="d-flex align-items-center gap-3">
+    {% if enseignant.photo %}
+      <img src="{{ enseignant.photo.url }}" alt=""
+           class="rounded-circle" style="width:72px;height:72px;object-fit:cover">
+    {% else %}
+      <div class="rounded-circle bg-primary d-flex align-items-center
+                  justify-content-center text-white"
+           style="width:72px;height:72px;font-size:24px;font-weight:bold">
+        {{ enseignant.user.last_name|first }}{{ enseignant.user.first_name|first }}
+      </div>
+    {% endif %}
+    <div>
+      <h1 class="h3 mb-0">{{ enseignant.nom_complet }}</h1>
+      <div class="text-muted small">
+        <code>{{ enseignant.matricule }}</code>
+        <span class="ms-2">{{ enseignant.specialite }}</span>
+        <span class="badge ms-2
+          {% if enseignant.statut == 'actif' %}bg-success
+          {% else %}bg-secondary{% endif %}">
+          {{ enseignant.get_statut_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="btn-group btn-group-sm">
+    <a href="{% url 'personnel:enseignant_modifier' enseignant.pk %}"
+       class="btn btn-outline-primary">
+      <i class="bi bi-pencil"></i> Modifier
+    </a>
+    <a href="{% url 'personnel:enseignants' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+</div>
+
+<div class="row">
+
+  {# ── Colonne gauche ──────────────────────────────────── #}
+  <div class="col-md-6">
+
+    {# Informations personnelles #}
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Informations professionnelles</h6></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-5 text-muted small">Catégorie</dt>
+          <dd class="col-sm-7">{{ enseignant.categorie|default:"Non définie" }}</dd>
+
+          <dt class="col-sm-5 text-muted small">Spécialité</dt>
+          <dd class="col-sm-7">{{ enseignant.specialite|default:"—" }}</dd>
+
+          <dt class="col-sm-5 text-muted small">Diplôme</dt>
+          <dd class="col-sm-7">{{ enseignant.get_diplome_display|default:"—" }}</dd>
+
+          <dt class="col-sm-5 text-muted small">Prise de service</dt>
+          <dd class="col-sm-7">
+            {% if enseignant.date_prise_service %}
+              {{ enseignant.date_prise_service|date:"d/m/Y" }}
+              <span class="text-muted small">({{ enseignant.anciennete_annees }} an(s))</span>
+            {% else %}—{% endif %}
+          </dd>
+
+          <dt class="col-sm-5 text-muted small">Heures / semaine</dt>
+          <dd class="col-sm-7">
+            {{ enseignant.heures_semaine }}h
+            {% if enseignant.heures_sup_semaine > 0 %}
+              <span class="badge bg-warning text-dark ms-1">
+                +{{ enseignant.heures_sup_semaine }}h sup
+              </span>
+            {% endif %}
+          </dd>
+
+          <dt class="col-sm-5 text-muted small">Compte</dt>
+          <dd class="col-sm-7">
+            <code>{{ enseignant.user.username }}</code>
+          </dd>
+        </dl>
+      </div>
+    </div>
+
+    {# Contrat actif #}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Contrat actif</h6>
+        <button class="btn btn-outline-primary btn-sm"
+                data-bs-toggle="modal" data-bs-target="#modalContrat">
+          <i class="bi bi-plus"></i> Nouveau contrat
+        </button>
+      </div>
+      <div class="card-body">
+        {% if contrat_actif %}
+          <dl class="row mb-0">
+            <dt class="col-sm-5 text-muted small">Type</dt>
+            <dd class="col-sm-7">{{ contrat_actif.get_type_contrat_display }}</dd>
+
+            <dt class="col-sm-5 text-muted small">Début</dt>
+            <dd class="col-sm-7">{{ contrat_actif.date_debut|date:"d/m/Y" }}</dd>
+
+            <dt class="col-sm-5 text-muted small">Fin</dt>
+            <dd class="col-sm-7">
+              {% if contrat_actif.date_fin %}
+                {{ contrat_actif.date_fin|date:"d/m/Y" }}
+                {% if contrat_actif.jours_restants < 30 %}
+                  <span class="badge bg-warning text-dark ms-1">
+                    {{ contrat_actif.jours_restants }} j restants
+                  </span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted">CDI (sans échéance)</span>
+              {% endif %}
+            </dd>
+
+            <dt class="col-sm-5 text-muted small">Salaire</dt>
+            <dd class="col-sm-7 fw-medium">
+              {{ contrat_actif.salaire_contractuel|floatformat:0 }} FCFA
+            </dd>
+          </dl>
+        {% else %}
+          <p class="text-muted mb-0">Aucun contrat actif.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  {# ── Colonne droite ──────────────────────────────────── #}
+  <div class="col-md-6">
+
+    {# Emploi du temps (matières enseignées) #}
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Matières enseignées</h6></div>
+      <div class="card-body p-0">
+        {% with creneaux=enseignant.creneaux.all %}
+        {% if creneaux %}
+          {% regroup creneaux by matiere as par_matiere %}
+          {% for groupe in par_matiere %}
+          <div class="d-flex align-items-center p-3
+                      {% if not forloop.last %}border-bottom{% endif %}">
+            <div class="rounded me-2"
+                 style="width:12px;height:12px;background:{{ groupe.grouper.couleur }}"></div>
+            <div class="flex-grow-1">
+              <div class="fw-medium small">{{ groupe.grouper.nom }}</div>
+              <div class="text-muted" style="font-size:11px">
+                {% for c in groupe.list %}
+                  {{ c.classe.nom_complet }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <span class="badge bg-light text-dark">
+              {{ groupe.list|length }} classe(s)
+            </span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-center py-3 mb-0">
+            Aucun créneau dans l'emploi du temps.
+          </p>
+        {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+
+    {# Congés récents #}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Congés & Absences</h6>
+        <button class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="modal" data-bs-target="#modalConge">
+          <i class="bi bi-plus"></i> Déclarer
+        </button>
+      </div>
+      <div class="card-body p-0">
+        {% for conge in conges_recents %}
+        <div class="d-flex justify-content-between align-items-center p-3
+                    {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="small fw-medium">{{ conge.get_type_conge_display }}</div>
+            <div class="text-muted" style="font-size:11px">
+              {{ conge.date_debut|date:"d/m/Y" }} → {{ conge.date_fin|date:"d/m/Y" }}
+              ({{ conge.nb_jours }} jour(s))
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge
+              {% if conge.statut == 'approuve' %}bg-success
+              {% elif conge.statut == 'en_attente' %}bg-warning text-dark
+              {% elif conge.statut == 'refuse' %}bg-danger
+              {% else %}bg-secondary{% endif %}">
+              {{ conge.get_statut_display }}
+            </span>
+            {% if conge.statut == 'en_attente' %}
+            <form method="post" action="{% url 'personnel:conge_traiter' conge.pk %}"
+                  class="d-inline">
+              {% csrf_token %}
+              <button name="action" value="approuver"
+                      class="btn btn-success btn-sm py-0 px-2">✓</button>
+              <button name="action" value="refuser"
+                      class="btn btn-outline-danger btn-sm py-0 px-2">✗</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucun congé enregistré.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ── Modal : Nouveau contrat ───────────────────────────── #}
+<div class="modal fade" id="modalContrat" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nouveau contrat</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'personnel:contrat_ajouter' enseignant.pk %}"
+            enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body">
+          {{ form_contrat.as_p }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Modal : Déclarer un congé ─────────────────────────── #}
+<div class="modal fade" id="modalConge" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Déclarer un congé / absence</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'personnel:conge_ajouter' enseignant.pk %}"
+            enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body">
+          {{ form_conge.as_p }}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary"
+                  data-bs-dismiss="modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

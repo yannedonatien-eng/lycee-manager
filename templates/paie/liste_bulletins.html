@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Bulletins de salaire{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Bulletins de salaire</h1>
+    <small class="text-muted">Masse salariale filtrée : {{ total_masse|floatformat:0 }} FCFA</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'paie:generer' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-magic"></i> Générer
+    </a>
+    <a href="{% url 'paie:virement_creer' %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-bank"></i> Virement groupé
+    </a>
+  </div>
+</div>
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="d-flex gap-2 align-items-end flex-wrap">
+      <div>{{ form.mois }}</div>
+      <div>{{ form.annee }}</div>
+      <div>{{ form.statut }}</div>
+      <button type="submit" class="btn btn-outline-secondary btn-sm">Filtrer</button>
+    </form>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Agent</th><th class="text-center">Période</th><th class="text-end">Salaire base</th><th class="text-end">Net à payer</th><th>Statut</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for b in bulletins %}
+        <tr>
+          <td class="fw-medium">{{ b.nom_agent }}</td>
+          <td class="text-center small text-muted">{{ b.periode_label }}</td>
+          <td class="text-end text-muted small">{{ b.salaire_base|floatformat:0 }}</td>
+          <td class="text-end fw-bold">{{ b.net_a_payer|floatformat:0 }} FCFA</td>
+          <td><span class="badge {% if b.statut == "paye" %}bg-success{% elif b.statut == "valide" %}bg-primary{% elif b.statut == "brouillon" %}bg-secondary{% else %}bg-danger{% endif %}">
+            {{ b.get_statut_display }}
+          </span></td>
+          <td><a href="{% url 'paie:bulletin_detail' b.pk %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-eye"></i>
+          </a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Aucun bulletin pour ce filtre.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

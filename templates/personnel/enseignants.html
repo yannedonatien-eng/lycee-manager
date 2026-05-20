@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ titre_page }}</h1>
+    <small class="text-muted">{{ paginator.count }} enseignant(s) trouvé(s)</small>
+  </div>
+  <a href="{% url 'personnel:enseignant_ajouter' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus"></i> Ajouter un enseignant
+  </a>
+</div>
+
+{# ── Barre de recherche et filtres ─────────────────────── #}
+<div class="card mb-4">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <input type="text" name="q" value="{{ q }}"
+               class="form-control" placeholder="Rechercher par nom, matricule, spécialité...">
+      </div>
+      <div class="col-md-3">
+        <select name="statut" class="form-select">
+          <option value="">— Tous les statuts —</option>
+          {% for val, label in statuts %}
+            <option value="{{ val }}" {% if statut_filtre == val %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn btn-outline-secondary w-100">
+          <i class="bi bi-search"></i> Filtrer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ── Tableau des enseignants ───────────────────────────── #}
+{% if enseignants %}
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Photo</th>
+            <th>Nom complet</th>
+            <th>Matricule</th>
+            <th>Spécialité</th>
+            <th>Catégorie</th>
+            <th class="text-center">H/semaine</th>
+            <th class="text-center">H. sup</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ens in enseignants %}
+          <tr>
+            <td class="align-middle">
+              {% if ens.photo %}
+                <img src="{{ ens.photo.url }}" alt=""
+                     style="width:36px;height:36px;border-radius:50%;object-fit:cover">
+              {% else %}
+                <div class="rounded-circle bg-primary d-flex align-items-center
+                            justify-content-center text-white"
+                     style="width:36px;height:36px;font-size:12px;font-weight:bold">
+                  {{ ens.user.last_name|first }}{{ ens.user.first_name|first }}
+                </div>
+              {% endif %}
+            </td>
+
+            <td class="align-middle fw-medium">
+              <a href="{% url 'personnel:enseignant_detail' ens.pk %}"
+                 class="text-decoration-none">
+                {{ ens.user.get_full_name }}
+              </a>
+            </td>
+
+            <td class="align-middle">
+              <code class="text-muted small">{{ ens.matricule }}</code>
+            </td>
+
+            <td class="align-middle text-muted small">
+              {{ ens.specialite|default:"—" }}
+            </td>
+
+            <td class="align-middle text-muted small">
+              {{ ens.categorie|default:"—" }}
+            </td>
+
+            <td class="align-middle text-center">
+              {{ ens.heures_semaine }}h
+            </td>
+
+            <td class="align-middle text-center">
+              {% if ens.heures_sup_semaine > 0 %}
+                <span class="badge bg-warning text-dark">
+                  +{{ ens.heures_sup_semaine }}h
+                </span>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td class="align-middle">
+              <span class="badge
+                {% if ens.statut == 'actif' %}bg-success
+                {% elif ens.statut == 'conge' %}bg-info
+                {% elif ens.statut == 'suspendu' %}bg-danger
+                {% else %}bg-secondary{% endif %}">
+                {{ ens.get_statut_display }}
+              </span>
+            </td>
+
+            <td class="align-middle text-end">
+              <div class="btn-group btn-group-sm">
+                <a href="{% url 'personnel:enseignant_detail' ens.pk %}"
+                   class="btn btn-outline-primary" title="Voir la fiche">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'personnel:enseignant_modifier' ens.pk %}"
+                   class="btn btn-outline-secondary" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{# ── Pagination ────────────────────────────────────────── #}
+{% if is_paginated %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&statut={{ statut_filtre }}">
+        Précédent
+      </a>
+    </li>
+    {% endif %}
+    <li class="page-item active">
+      <span class="page-link">
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+      </span>
+    </li>
+    {% if page_obj.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&statut={{ statut_filtre }}">
+        Suivant
+      </a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5 text-muted">
+  <i class="bi bi-person-x display-4"></i>
+  <p class="mt-3">Aucun enseignant trouvé.</p>
+  <a href="{% url 'personnel:enseignant_ajouter' %}" class="btn btn-primary btn-sm">
+    Ajouter le premier enseignant
+  </a>
+</div>
+{% endif %}
+
+{% endblock %}

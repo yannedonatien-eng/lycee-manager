@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Tarifs de scolarité{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Tarifs de scolarité</h1>
+  <a href="{% url 'scolarite:tarif_ajouter' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus"></i> Ajouter un tarif
+  </a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Niveau</th><th class="text-end">Montant total</th><th class="text-end">Frais inscription</th><th class="text-center">Tranches</th><th class="text-end">Par tranche</th></tr>
+      </thead>
+      <tbody>
+        {% for tarif in tarifs %}
+        <tr>
+          <td class="fw-medium">{{ tarif.niveau }}</td>
+          <td class="text-end">{{ tarif.montant_total|floatformat:0 }} FCFA</td>
+          <td class="text-end text-muted small">{{ tarif.frais_inscription|floatformat:0 }} FCFA</td>
+          <td class="text-center">{{ tarif.nb_tranches }}</td>
+          <td class="text-end text-muted small">{{ tarif.montant_par_tranche|floatformat:0 }} FCFA</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucun tarif défini.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

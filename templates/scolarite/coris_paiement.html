@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block titre %}Paiement Coris Money{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Paiement Coris Money</h1>
+    <small class="text-muted">{{ frais.eleve.nom_complet }} — {{ frais.annee_scolaire }}</small>
+  </div>
+  <a href="{% url 'scolarite:detail' frais.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+{% if messages %}
+  {% for m in messages %}
+    <div class="alert alert-{{ m.tags }} alert-dismissible fade show">
+      {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="row g-4">
+
+  {# ── Formulaire de paiement ────────────────────────────── #}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-warning bg-opacity-10">
+        <h5 class="mb-0">
+          <i class="bi bi-phone"></i>
+          Payer via Coris Money
+        </h5>
+      </div>
+      <div class="card-body">
+
+        <div class="alert alert-info py-2 small mb-3">
+          <i class="bi bi-info-circle"></i>
+          Le parent recevra un <strong>code USSD</strong> sur son téléphone Coris
+          pour confirmer le paiement avec son PIN.
+        </div>
+
+        <form method="post" id="coris-form">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">
+              Numéro Coris Money du parent
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">+226</span>
+              <input type="tel" name="telephone"
+                     class="form-control"
+                     value="{{ telephone_tuteur }}"
+                     placeholder="70 12 34 56"
+                     pattern="[0-9\s\-]+"
+                     required>
+            </div>
+            <div class="form-text">Numéro enregistré dans le compte Coris Money</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">
+              Montant à payer (FCFA)
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number"
+                     name="montant"
+                     class="form-control"
+                     value="{{ solde_restant|floatformat:0 }}"
+                     min="500"
+                     max="{{ solde_restant|floatformat:0 }}"
+                     step="500"
+                     required>
+              <span class="input-group-text">FCFA</span>
+            </div>
+            <div class="form-text">
+              Solde restant : <strong>{{ solde_restant|floatformat:0 }} FCFA</strong>
+            </div>
+          </div>
+
+          {# Boutons de montants rapides #}
+          <div class="mb-4">
+            <label class="form-label fw-medium small text-muted">Montants rapides</label>
+            <div class="d-flex gap-2 flex-wrap">
+              {% with tiers=frais.tarif.montant_total|divisibleby:3 %}
+              <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
+                      data-montant="{{ frais.tarif.montant_par_tranche|floatformat:0 }}">
+                1 tranche
+              </button>
+              {% endwith %}
+              <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
+                      data-montant="10000">
+                10 000
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
+                      data-montant="25000">
+                25 000
+              </button>
+              <button type="button" class="btn btn-outline-warning btn-sm montant-rapide"
+                      data-montant="{{ solde_restant|floatformat:0 }}">
+                Tout solder
+              </button>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-warning btn-lg" id="btn-payer">
+              <i class="bi bi-phone"></i>
+              Initier le paiement Coris Money
+            </button>
+          </div>
+
+          <p class="text-muted small text-center mt-2 mb-0">
+            <i class="bi bi-shield-lock"></i>
+            Transaction sécurisée — Coris Bank International
+          </p>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  {# ── Résumé du compte ──────────────────────────────────── #}
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-header">
+        <h6 class="mb-0">Résumé du compte</h6>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6 text-muted small">Élève</dt>
+          <dd class="col-6 fw-medium">{{ frais.eleve.nom_complet }}</dd>
+
+          <dt class="col-6 text-muted small">Niveau</dt>
+          <dd class="col-6">{{ frais.tarif.niveau }}</dd>
+
+          <dt class="col-6 text-muted small">Total dû</dt>
+          <dd class="col-6">{{ frais.montant_du|floatformat:0 }} FCFA</dd>
+
+          <dt class="col-6 text-muted small">Déjà payé</dt>
+          <dd class="col-6 text-success">{{ frais.montant_paye|floatformat:0 }} FCFA</dd>
+
+          <dt class="col-6 text-muted small">Solde restant</dt>
+          <dd class="col-6">
+            <span class="fw-bold {% if frais.solde_restant > 0 %}text-danger{% else %}text-success{% endif %} fs-5">
+              {{ frais.solde_restant|floatformat:0 }} FCFA
+            </span>
+          </dd>
+        </dl>
+
+        {# Barre de progression #}
+        <div class="mt-3">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Recouvrement</span>
+            <span>{{ frais.taux_paiement|floatformat:0 }}%</span>
+          </div>
+          <div class="progress" style="height:8px">
+            <div class="progress-bar
+              {% if frais.taux_paiement >= 100 %}bg-success
+              {% elif frais.taux_paiement >= 50 %}bg-warning
+              {% else %}bg-danger{% endif %}"
+              style="width:{{ frais.taux_paiement }}%">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {# Historique des paiements #}
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">Historique des paiements</h6>
+      </div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Montant</th>
+              <th>Mode</th>
+              <th>Réf.</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in frais.paiements.all %}
+            <tr>
+              <td class="small">{{ p.date_paiement|date:"d/m/Y" }}</td>
+              <td class="small fw-medium">{{ p.montant|floatformat:0 }}</td>
+              <td>
+                <span class="badge
+                  {% if p.mode_paiement == 'coris_money' %}bg-warning text-dark
+                  {% else %}bg-secondary{% endif %}"
+                  style="font-size:10px">
+                  {{ p.get_mode_paiement_display }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ p.numero_recu }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-2 small">Aucun paiement</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Zone de statut en attente ─────────────────────────── #}
+<div id="zone-attente" class="mt-4" style="display:none">
+  <div class="card border-warning">
+    <div class="card-body text-center py-4">
+      <div class="spinner-border text-warning mb-3" role="status"></div>
+      <h5>En attente de confirmation...</h5>
+      <p class="text-muted mb-1">
+        Le parent doit valider le paiement sur son téléphone Coris.
+      </p>
+      <p class="text-muted small" id="msg-attente"></p>
+      <div id="statut-badge"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Montants rapides
+document.querySelectorAll('.montant-rapide').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelector('[name="montant"]').value = this.dataset.montant;
+  });
+});
+
+// Polling du statut si paiement en attente
+const transactionId = "{{ pending_transaction_id|default:'' }}";
+if (transactionId) {
+  document.getElementById('zone-attente').style.display = 'block';
+  document.getElementById('msg-attente').textContent = 'Transaction : ' + transactionId;
+  pollStatut(transactionId);
+}
+
+function pollStatut(txId) {
+  const url = "{% url 'scolarite:coris_statut' transaction_id='TX_ID' %}".replace('TX_ID', txId);
+  let attempts = 0;
+
+  const interval = setInterval(async () => {
+    attempts++;
+    try {
+      const r = await fetch(url);
+      const data = await r.json();
+      const badge = document.getElementById('statut-badge');
+
+      if (data.statut === 'confirme') {
+        clearInterval(interval);
+        badge.innerHTML = '<span class="badge bg-success fs-6">✓ Paiement confirmé !</span>';
+        setTimeout(() => window.location.reload(), 2000);
+
+      } else if (data.statut === 'annule' || data.statut === 'expire' || data.statut === 'erreur') {
+        clearInterval(interval);
+        badge.innerHTML = `<span class="badge bg-danger">${data.message || 'Paiement échoué'}</span>`;
+
+      } else if (attempts >= 36) {
+        // Timeout après 3 min
+        clearInterval(interval);
+        badge.innerHTML = '<span class="badge bg-secondary">Délai dépassé — vérifiez manuellement</span>';
+      }
+    } catch(e) {
+      console.error('Erreur polling:', e);
+    }
+  }, 5000); // toutes les 5 secondes
+}
+
+// Feedback pendant l'envoi du formulaire
+document.getElementById('coris-form').addEventListener('submit', function() {
+  const btn = document.getElementById('btn-payer');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Envoi en cours...';
+});
+</script>
+
+{% endblock %}

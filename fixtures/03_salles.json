@@ -1,0 +1,134 @@
+[
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 1,
+    "fields": {
+      "nom": "Salle A1",
+      "type_salle": "classe",
+      "capacite": 65,
+      "est_disponible": true,
+      "description": "Salle standard avec tableau noir"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 2,
+    "fields": {
+      "nom": "Salle A2",
+      "type_salle": "classe",
+      "capacite": 65,
+      "est_disponible": true,
+      "description": "Salle standard avec tableau noir"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 3,
+    "fields": {
+      "nom": "Salle B1",
+      "type_salle": "classe",
+      "capacite": 60,
+      "est_disponible": true,
+      "description": "Salle standard avec tableau blanc"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 4,
+    "fields": {
+      "nom": "Salle B2",
+      "type_salle": "classe",
+      "capacite": 60,
+      "est_disponible": true,
+      "description": "Salle standard avec tableau blanc"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 5,
+    "fields": {
+      "nom": "Salle C1",
+      "type_salle": "classe",
+      "capacite": 55,
+      "est_disponible": true,
+      "description": ""
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 6,
+    "fields": {
+      "nom": "Salle C2",
+      "type_salle": "classe",
+      "capacite": 55,
+      "est_disponible": true,
+      "description": ""
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 7,
+    "fields": {
+      "nom": "Laboratoire SVT",
+      "type_salle": "labo",
+      "capacite": 40,
+      "est_disponible": true,
+      "description": "Microscopes, paillasses, réactifs"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 8,
+    "fields": {
+      "nom": "Laboratoire PC",
+      "type_salle": "labo",
+      "capacite": 40,
+      "est_disponible": true,
+      "description": "Équipements de chimie et physique"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 9,
+    "fields": {
+      "nom": "Salle Informatique",
+      "type_salle": "info",
+      "capacite": 30,
+      "est_disponible": true,
+      "description": "30 postes PC, connexion internet"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 10,
+    "fields": {
+      "nom": "Terrain de sport",
+      "type_salle": "sport",
+      "capacite": 200,
+      "est_disponible": true,
+      "description": "Terrain football, basketball, athlétisme"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 11,
+    "fields": {
+      "nom": "Bibliothèque",
+      "type_salle": "biblio",
+      "capacite": 50,
+      "est_disponible": true,
+      "description": "Salle de lecture et de travail"
+    }
+  },
+  {
+    "model": "emploi_du_temps.salle",
+    "pk": 12,
+    "fields": {
+      "nom": "Salle de conférence",
+      "type_salle": "conference",
+      "capacite": 100,
+      "est_disponible": true,
+      "description": "Réunions, conférences, examens"
+    }
+  }
+]

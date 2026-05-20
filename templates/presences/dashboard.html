@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block titre %}Présences & Absences{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Présences & Absences</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'presences:nouvelle' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg"></i> Nouvelle feuille
+    </a>
+    <a href="{% url 'presences:rapport' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-bar-chart"></i> Rapport
+    </a>
+  </div>
+</div>
+
+{# ── Statistiques du jour ──────────────────────────────── #}
+<div class="row g-3 mb-4">
+
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6 fw-bold text-success">{{ stats.presents }}</div>
+        <div class="text-muted small">Présents aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6 fw-bold text-danger">{{ stats.absents }}</div>
+        <div class="text-muted small">Absents aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <div class="display-6 fw-bold text-warning">{{ stats.retards }}</div>
+        <div class="text-muted small">Retards aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100 {% if justifications_attente > 0 %}border-warning{% endif %}">
+      <div class="card-body">
+        <div class="display-6 fw-bold text-info">{{ justifications_attente }}</div>
+        <div class="text-muted small">
+          <a href="{% url 'presences:justifications' %}">Justifications en attente</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{# ── Feuilles du jour ──────────────────────────────────── #}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h6 class="mb-0">
+      <i class="bi bi-calendar-day"></i>
+      Feuilles du {{ today|date:"l d F Y" }}
+    </h6>
+    <a href="{% url 'presences:liste' %}" class="btn btn-outline-secondary btn-sm">
+      Voir toutes les feuilles
+    </a>
+  </div>
+  <div class="card-body p-0">
+    {% if feuilles_aujourd_hui %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Classe</th>
+            <th>Créneau</th>
+            <th>Enseignant</th>
+            <th class="text-center">Présents</th>
+            <th class="text-center">Absents</th>
+            <th class="text-center">Taux</th>
+            <th>Statut</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feuille in feuilles_aujourd_hui %}
+          <tr>
+            <td class="fw-medium">{{ feuille.classe.nom_complet }}</td>
+            <td>
+              {% if feuille.creneau %}
+                <span class="badge" style="background:{{ feuille.creneau.matiere.couleur }}">
+                  {{ feuille.creneau.matiere.code }}
+                </span>
+                <small class="text-muted ms-1">{{ feuille.creneau.creneau_horaire }}</small>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">
+              {% if feuille.enseignant %}
+                {{ feuille.enseignant.user.get_full_name }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="text-center">
+              <span class="badge bg-success">{{ feuille.nb_presents }}</span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-danger">{{ feuille.nb_absents }}</span>
+            </td>
+            <td class="text-center fw-medium
+              {% if feuille.taux_presence >= 80 %}text-success
+              {% elif feuille.taux_presence >= 60 %}text-warning
+              {% else %}text-danger{% endif %}">
+              {{ feuille.taux_presence }}%
+            </td>
+            <td>
+              {% if feuille.statut == 'ouverte' %}
+                <span class="badge bg-primary">En cours</span>
+              {% elif feuille.statut == 'validee' %}
+                <span class="badge bg-success">Validée</span>
+              {% else %}
+                <span class="badge bg-secondary">Verrouillée</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if feuille.statut != 'verrouilee' %}
+              <a href="{% url 'presences:pointage' feuille.pk %}"
+                 class="btn btn-primary btn-sm">
+                <i class="bi bi-pencil-square"></i> Pointer
+              </a>
+              {% else %}
+              <a href="{% url 'presences:detail' feuille.pk %}"
+                 class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-eye"></i> Voir
+              </a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-calendar-x display-4"></i>
+      <p class="mt-3">Aucune feuille de présence pour aujourd'hui.</p>
+      <a href="{% url 'presences:nouvelle' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus"></i> Créer la première feuille du jour
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

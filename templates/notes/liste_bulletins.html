@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}Bulletins{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ titre_page }}</h1>
+    <small class="text-muted">{{ bulletins|length }} bulletin(s)</small>
+  </div>
+  <a href="{% url 'eleves:classes' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Rang</th><th>Élève</th><th class="text-center">Moyenne</th><th>Mention</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for bulletin in bulletins %}
+        <tr>
+          <td class="text-muted">{% if bulletin.rang %}{{ bulletin.rang }}/{{ bulletin.effectif_classe }}{% else %}—{% endif %}</td>
+          <td class="fw-medium">{{ bulletin.eleve.nom }} {{ bulletin.eleve.prenom }}</td>
+          <td class="text-center fw-bold {% if bulletin.moyenne_generale >= 10 %}text-success{% else %}text-danger{% endif %}">
+            {% if bulletin.moyenne_generale %}{{ bulletin.moyenne_generale }}/20{% else %}—{% endif %}
+          </td>
+          <td>{% if bulletin.mention %}<span class="badge bg-secondary">{{ bulletin.get_mention_display }}</span>{% endif %}</td>
+          <td><a href="{% url 'notes:bulletin_detail' bulletin.pk %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-eye"></i>
+          </a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucun bulletin généré.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

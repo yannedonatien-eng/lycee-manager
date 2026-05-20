@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}Ressources pédagogiques{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Ressources pédagogiques</h1>
+    <small class="text-muted">{{ paginator.count }} document(s)</small>
+  </div>
+  <a href="{% url 'bibliotheque:document_creer' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-file-earmark-plus"></i> Déposer
+  </a>
+</div>
+<div class="card mb-3"><div class="card-body py-2">
+  <form method="get" class="d-flex gap-2">
+    <select name="matiere" class="form-select form-select-sm">
+      <option value="">— Toutes les matières —</option>
+      {% for m in matieres %}<option value="{{ m.pk }}" {% if request.GET.matiere == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
+    </select>
+    <select name="niveau" class="form-select form-select-sm">
+      <option value="">— Tous les niveaux —</option>
+      {% for n in niveaux %}<option value="{{ n.pk }}" {% if request.GET.niveau == n.pk|stringformat:"s" %}selected{% endif %}>{{ n.nom }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-outline-secondary btn-sm">Filtrer</button>
+  </form>
+</div></div>
+<div class="row g-3">
+  {% for doc in documents %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <span class="badge bg-secondary mb-2">{{ doc.get_type_doc_display }}</span>
+        <h6 class="card-title">{{ doc.titre }}</h6>
+        <p class="text-muted small">
+          {% if doc.matiere %}{{ doc.matiere.nom }} — {% endif %}
+          {% if doc.niveau %}{{ doc.niveau }} — {% endif %}
+          {{ doc.auteur.get_full_name|default:"—" }}
+        </p>
+        <a href="{{ doc.fichier.url }}" class="btn btn-outline-primary btn-sm" download>
+          <i class="bi bi-download"></i> Télécharger
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center text-muted py-5">
+    <i class="bi bi-folder2-open display-4"></i>
+    <p class="mt-3">Aucun document disponible.</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

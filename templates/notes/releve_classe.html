@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Relevé de notes{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ titre_page }}</h1>
+    <small class="text-muted">{{ periode }}</small>
+  </div>
+  <a href="{% url 'notes:filtre_saisie' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-pencil"></i> Saisir des notes
+  </a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Élève</th>
+            {% for matiere in matieres %}<th class="text-center">{{ matiere.code }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for eleve, matieres_notes in tableau.items %}
+          <tr>
+            <td class="fw-medium">{{ eleve.nom }} {{ eleve.prenom }}</td>
+            {% for matiere in matieres %}
+            <td class="text-center small">
+              {% with notes=matieres_notes|default_if_none:"" %}
+              {% for note in matieres_notes %}{{ note.valeur }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endwith %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="20" class="text-center text-muted py-3">Aucune note.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

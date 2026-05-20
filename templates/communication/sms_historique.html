@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Historique SMS{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Historique des SMS</h1>
+  <a href="{% url 'communication:sms_dashboard' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="card"><div class="card-body p-0">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr><th>Date/Heure</th><th>Destinataire</th><th>Élève</th><th>Type</th><th>Message</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+      {% for sms in object_list %}
+      <tr>
+        <td class="small text-muted">{{ sms.envoye_le|date:"d/m/Y H:i" }}</td>
+        <td class="small">{{ sms.telephone }}</td>
+        <td class="small">{{ sms.eleve.nom_complet|default:"—" }}</td>
+        <td><span class="badge bg-secondary" style="font-size:10px">{{ sms.get_type_sms_display }}</span></td>
+        <td class="small text-muted">{{ sms.message|truncatechars:60 }}</td>
+        <td>
+          {% if sms.succes %}
+            <span class="text-success small">✓ Envoyé</span>
+          {% else %}
+            <span class="text-danger small" title="{{ sms.erreur }}">✗ Échec</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-3">Aucun SMS envoyé.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% endblock %}

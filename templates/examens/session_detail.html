@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titre %}Détail session{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">{{ session }}</h1>
+    <small class="text-muted">{{ session.centre_examen }}</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'examens:inscrire_candidats' session.pk %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-plus"></i> Inscrire des candidats
+    </a>
+    <a href="{% url 'examens:saisir_resultats' session.pk %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-pencil"></i> Saisir les résultats
+    </a>
+    <a href="{% url 'examens:convocations_pdf' session.pk %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-file-pdf"></i> Convocations PDF
+    </a>
+    <a href="{% url 'examens:dashboard' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <div class="h4 fw-bold">{{ stats.total }}</div><div class="text-muted small">Candidats</div>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center border-success"><div class="card-body">
+    <div class="h4 fw-bold text-success">{{ stats.admis }}</div><div class="text-muted small">Admis</div>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center border-danger"><div class="card-body">
+    <div class="h4 fw-bold text-danger">{{ stats.ajournes }}</div><div class="text-muted small">Ajournés</div>
+  </div></div></div>
+  <div class="col-md-3"><div class="card text-center"><div class="card-body">
+    <div class="h4 fw-bold text-primary">{{ stats.taux }}%</div><div class="text-muted small">Taux réussite</div>
+  </div></div></div>
+</div>
+<div class="card">
+  <div class="card-header"><h6 class="mb-0">Liste des candidats</h6></div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 table-sm">
+        <thead class="table-light">
+          <tr><th>N° table</th><th>Nom complet</th><th>Statut inscr.</th><th>Résultat</th><th class="text-center">Moyenne</th><th>Mention</th></tr>
+        </thead>
+        <tbody>
+          {% for c in candidats %}
+          <tr>
+            <td><code class="small">{{ c.numero_table }}</code></td>
+            <td class="fw-medium">{{ c.eleve.nom }} {{ c.eleve.prenom }}</td>
+            <td><span class="badge bg-secondary" style="font-size:10px">{{ c.get_statut_inscription_display }}</span></td>
+            <td>
+              {% if c.resultat == "admis" %}<span class="badge bg-success">Admis</span>
+              {% elif c.resultat == "ajourné" %}<span class="badge bg-danger">Ajourné</span>
+              {% elif c.resultat == "en_attente" %}<span class="text-muted small">—</span>
+              {% else %}<span class="badge bg-warning text-dark">{{ c.get_resultat_display }}</span>{% endif %}
+            </td>
+            <td class="text-center fw-medium">{% if c.moyenne_examen %}{{ c.moyenne_examen }}/20{% else %}—{% endif %}</td>
+            <td class="small text-muted">{{ c.mention|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">Aucun candidat inscrit.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

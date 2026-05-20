@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block titre %}Gestion du personnel{% endblock %}
+
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Gestion du personnel</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'personnel:enseignant_ajouter' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus"></i> Ajouter enseignant
+    </a>
+    <a href="{% url 'personnel:admin_ajouter' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-person-plus"></i> Ajouter agent admin
+    </a>
+  </div>
+</div>
+
+{# ── KPIs ──────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <i class="bi bi-person-workspace text-primary" style="font-size:2rem"></i>
+        <div class="h4 fw-bold mt-1">{{ stats.nb_enseignants }}</div>
+        <div class="text-muted small">Enseignants actifs</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <i class="bi bi-briefcase text-secondary" style="font-size:2rem"></i>
+        <div class="h4 fw-bold mt-1">{{ stats.nb_admin }}</div>
+        <div class="text-muted small">Personnel admin</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100 {% if stats.conges_en_attente > 0 %}border-warning{% endif %}">
+      <div class="card-body">
+        <i class="bi bi-calendar-check text-warning" style="font-size:2rem"></i>
+        <div class="h4 fw-bold mt-1">{{ stats.conges_en_attente }}</div>
+        <div class="text-muted small">Congés en attente</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center h-100">
+      <div class="card-body">
+        <i class="bi bi-file-earmark-text text-info" style="font-size:2rem"></i>
+        <div class="h4 fw-bold mt-1">{{ stats.contrats_expirant }}</div>
+        <div class="text-muted small">Contrats actifs</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Derniers enseignants ──────────────────────────── #}
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Enseignants récents</h6>
+        <a href="{% url 'personnel:enseignants' %}" class="btn btn-outline-secondary btn-sm">
+          Voir tous
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Nom</th>
+                <th>Spécialité</th>
+                <th>Catégorie</th>
+                <th class="text-center">H/sem</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ens in derniers_enseignants %}
+              <tr>
+                <td>
+                  <a href="{% url 'personnel:enseignant_detail' ens.pk %}"
+                     class="fw-medium text-decoration-none">
+                    {{ ens.nom_complet }}
+                  </a>
+                  <div class="text-muted" style="font-size:11px">{{ ens.matricule }}</div>
+                </td>
+                <td class="small text-muted">{{ ens.specialite|default:"—" }}</td>
+                <td class="small text-muted">{{ ens.categorie|default:"—" }}</td>
+                <td class="text-center">{{ ens.heures_semaine }}h</td>
+                <td>
+                  <span class="badge
+                    {% if ens.statut == 'actif' %}bg-success
+                    {% elif ens.statut == 'conge' %}bg-info
+                    {% else %}bg-secondary{% endif %}">
+                    {{ ens.get_statut_display }}
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-3">
+                  Aucun enseignant enregistré.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header"><h6 class="mb-0">Navigation rapide</h6></div>
+      <div class="card-body d-grid gap-2">
+        <a href="{% url 'personnel:enseignants' %}" class="btn btn-outline-primary">
+          <i class="bi bi-people"></i> Liste des enseignants
+        </a>
+        <a href="{% url 'personnel:admin_list' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-briefcase"></i> Personnel administratif
+        </a>
+        <a href="{% url 'personnel:categories' %}" class="btn btn-outline-info">
+          <i class="bi bi-layers"></i> Catégories professionnelles
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

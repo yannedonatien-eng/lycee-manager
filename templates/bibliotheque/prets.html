@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titre %}Prêts{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-0">Prêts</h1>
+    {% if nb_en_retard > 0 %}
+    <span class="badge bg-danger">{{ nb_en_retard }} en retard</span>
+    {% endif %}
+  </div>
+  <a href="{% url 'bibliotheque:pret_creer' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus"></i> Nouveau prêt
+  </a>
+</div>
+<div class="card mb-3"><div class="card-body py-2">
+  <div class="d-flex gap-2">
+    <a href="?statut=en_cours" class="btn btn-sm {% if statut_filtre == "en_cours" %}btn-primary{% else %}btn-outline-secondary{% endif %}">En cours</a>
+    <a href="?statut=rendu" class="btn btn-sm {% if statut_filtre == "rendu" %}btn-primary{% else %}btn-outline-secondary{% endif %}">Rendus</a>
+    <a href="?statut=" class="btn btn-sm {% if not statut_filtre %}btn-primary{% else %}btn-outline-secondary{% endif %}">Tous</a>
+  </div>
+</div></div>
+<div class="card"><div class="card-body p-0">
+  <table class="table table-hover mb-0">
+    <thead class="table-light">
+      <tr><th>Ouvrage</th><th>Emprunteur</th><th>Date prêt</th><th>Retour prévu</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for pret in prets %}
+      <tr {% if pret.est_en_retard %}class="table-danger"{% endif %}>
+        <td class="fw-medium small">{{ pret.ouvrage.titre|truncatechars:40 }}</td>
+        <td class="small">{{ pret.emprunteur }}</td>
+        <td class="small">{{ pret.date_pret|date:"d/m/Y" }}</td>
+        <td class="small {% if pret.est_en_retard %}text-danger fw-bold{% endif %}">
+          {{ pret.date_retour_prevue|date:"d/m/Y" }}
+          {% if pret.est_en_retard %}<span class="badge bg-danger ms-1">+{{ pret.jours_retard }}j</span>{% endif %}
+        </td>
+        <td><span class="badge {% if pret.statut == "rendu" %}bg-success{% elif pret.est_en_retard %}bg-danger{% else %}bg-primary{% endif %}">
+          {{ pret.get_statut_display }}
+        </span></td>
+        <td>
+          {% if pret.statut == "en_cours" %}
+          <form method="post" action="{% url 'bibliotheque:pret_rendre' pret.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">
+              <i class="bi bi-check"></i> Rendre
+            </button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-center text-muted py-3">Aucun prêt.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+{% endblock %}

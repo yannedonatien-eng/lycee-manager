@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block contenu %}
+
+{# ── Fil d'Ariane ─────────────────────────────────────── #}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'eleves:liste' %}">Élèves</a></li>
+    <li class="breadcrumb-item active">{{ eleve.nom_complet }}</li>
+  </ol>
+</nav>
+
+{# ── En-tête de la fiche ──────────────────────────────── #}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div class="d-flex align-items-center gap-3">
+
+    {# Photo ou avatar #}
+    {% if eleve.photo %}
+      <img src="{{ eleve.photo.url }}" alt="Photo de {{ eleve.nom_complet }}"
+           class="rounded-circle" style="width:72px;height:72px;object-fit:cover">
+    {% else %}
+      <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center
+                  text-white" style="width:72px;height:72px;font-size:24px;font-weight:bold">
+        {{ eleve.nom|first }}{{ eleve.prenom|first }}
+      </div>
+    {% endif %}
+
+    <div>
+      <h1 class="h3 mb-0">{{ eleve.prenom }} {{ eleve.nom }}</h1>
+      <div class="text-muted">
+        <code>{{ eleve.matricule }}</code>
+        {% if inscription_actuelle %}
+          <span class="badge bg-primary ms-2">
+            {{ inscription_actuelle.classe.nom_complet }}
+          </span>
+        {% else %}
+          <span class="badge bg-warning text-dark ms-2">Non inscrit(e)</span>
+        {% endif %}
+        {# Badge statut #}
+        <span class="badge ms-1
+          {% if eleve.statut == 'actif' %}bg-success
+          {% elif eleve.statut == 'exclu' %}bg-danger
+          {% else %}bg-secondary{% endif %}">
+          {{ eleve.get_statut_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {# Boutons d'action #}
+  {% if request.user.peut_gerer_notes %}
+  <div class="btn-group">
+    <a href="{% url 'eleves:modifier' eleve.pk %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-pencil"></i> Modifier
+    </a>
+    <a href="{% url 'eleves:inscrire' eleve.pk %}" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-journal-plus"></i> Inscrire
+    </a>
+    <a href="{% url 'eleves:ajouter_tuteur' eleve.pk %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-person-plus"></i> Ajouter tuteur
+    </a>
+    <a href="{% url 'eleves:supprimer' eleve.pk %}"
+       class="btn btn-outline-danger btn-sm"
+       onclick="return confirm('Supprimer définitivement cet élève ?')">
+      <i class="bi bi-trash"></i>
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{# ── Contenu principal en 2 colonnes ─────────────────── #}
+<div class="row">
+
+  {# Colonne gauche : informations personnelles #}
+  <div class="col-md-6">
+
+    {# Carte : Identité #}
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Identité</h6></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          {# dl + dt + dd = liste de définitions HTML (label : valeur) #}
+          <dt class="col-sm-4 text-muted small">Nom</dt>
+          <dd class="col-sm-8">{{ eleve.nom }}</dd>
+
+          <dt class="col-sm-4 text-muted small">Prénom(s)</dt>
+          <dd class="col-sm-8">{{ eleve.prenom }}</dd>
+
+          <dt class="col-sm-4 text-muted small">Sexe</dt>
+          <dd class="col-sm-8">{{ eleve.get_sexe_display }}</dd>
+
+          <dt class="col-sm-4 text-muted small">Date de naissance</dt>
+          <dd class="col-sm-8">
+            {{ eleve.date_naissance|date:"d/m/Y" }}
+            {# |date:"d/m/Y" → filtre Django pour formater les dates #}
+            <span class="text-muted small">({{ eleve.age }} ans)</span>
+          </dd>
+
+          <dt class="col-sm-4 text-muted small">Lieu de naissance</dt>
+          <dd class="col-sm-8">{{ eleve.lieu_naissance }}</dd>
+
+          <dt class="col-sm-4 text-muted small">Nationalité</dt>
+          <dd class="col-sm-8">{{ eleve.nationalite }}</dd>
+
+          {% if eleve.groupe_sanguin %}
+          <dt class="col-sm-4 text-muted small">Groupe sanguin</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-danger">{{ eleve.groupe_sanguin }}</span>
+          </dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {# Carte : Tuteurs #}
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Tuteurs légaux</h6>
+        <a href="{% url 'eleves:ajouter_tuteur' eleve.pk %}"
+           class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-plus"></i>
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% for lien in eleve.liens_familiaux.all %}
+        <div class="d-flex align-items-center p-3
+                    {% if not forloop.last %}border-bottom{% endif %}">
+          {# forloop.last → True si c'est le dernier élément de la boucle #}
+          <div class="flex-grow-1">
+            <div class="fw-medium">
+              {{ lien.tuteur.nom_complet }}
+              {% if lien.est_principal %}
+                <span class="badge bg-primary ms-1" style="font-size:10px">Principal</span>
+              {% endif %}
+            </div>
+            <div class="text-muted small">
+              {{ lien.tuteur.get_lien_parente_display }}
+              · {{ lien.tuteur.telephone }}
+              {% if lien.tuteur.email %}· {{ lien.tuteur.email }}{% endif %}
+            </div>
+          </div>
+          {% if not lien.peut_recuperer %}
+            <span class="badge bg-warning text-dark ms-2" title="Non autorisé à récupérer l'enfant">
+              <i class="bi bi-exclamation-triangle"></i>
+            </span>
+          {% endif %}
+        </div>
+        {% empty %}
+        {# {% empty %} dans un for → affiché quand la liste est vide #}
+        <p class="text-muted text-center py-3 mb-0">Aucun tuteur enregistré</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  {# Colonne droite : scolarité #}
+  <div class="col-md-6">
+
+    {# Carte : Inscription actuelle #}
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Année {{ annee_active }}</h6></div>
+      <div class="card-body">
+        {% if inscription_actuelle %}
+          <dl class="row mb-0">
+            <dt class="col-sm-4 text-muted small">Classe</dt>
+            <dd class="col-sm-8">
+              <a href="{{ inscription_actuelle.classe.get_absolute_url }}">
+                {{ inscription_actuelle.classe }}
+              </a>
+            </dd>
+            <dt class="col-sm-4 text-muted small">Inscrit le</dt>
+            <dd class="col-sm-8">
+              {{ inscription_actuelle.date_inscription|date:"d/m/Y" }}
+            </dd>
+            {% if inscription_actuelle.numero_place %}
+            <dt class="col-sm-4 text-muted small">Place</dt>
+            <dd class="col-sm-8">N° {{ inscription_actuelle.numero_place }}</dd>
+            {% endif %}
+            <dt class="col-sm-4 text-muted small">Résultat</dt>
+            <dd class="col-sm-8">
+              <span class="badge
+                {% if inscription_actuelle.resultat == 'admis' %}bg-success
+                {% elif inscription_actuelle.resultat == 'en_cours' %}bg-info
+                {% else %}bg-secondary{% endif %}">
+                {{ inscription_actuelle.get_resultat_display }}
+              </span>
+            </dd>
+            {% if eleve.est_redoublant %}
+            <dt class="col-sm-4 text-muted small">Note</dt>
+            <dd class="col-sm-8">
+              <span class="badge bg-warning text-dark">Redoublant</span>
+            </dd>
+            {% endif %}
+          </dl>
+        {% else %}
+          <p class="text-muted mb-2">Pas encore inscrit(e) cette année.</p>
+          <a href="{% url 'eleves:inscrire' eleve.pk %}"
+             class="btn btn-success btn-sm">
+            <i class="bi bi-journal-plus"></i> Inscrire maintenant
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    {# Carte : Historique de scolarité #}
+    <div class="card mb-3">
+      <div class="card-header"><h6 class="mb-0">Historique de scolarité</h6></div>
+      <div class="card-body p-0">
+        {% for inscription in eleve.inscriptions.all %}
+        <div class="d-flex justify-content-between align-items-center p-3
+                    {% if not forloop.last %}border-bottom{% endif %}">
+          <div>
+            <div class="fw-medium">{{ inscription.annee_scolaire }}</div>
+            <div class="text-muted small">{{ inscription.classe }}</div>
+          </div>
+          <span class="badge
+            {% if inscription.resultat == 'admis' %}bg-success
+            {% elif inscription.resultat == 'redouble' %}bg-warning text-dark
+            {% elif inscription.resultat == 'en_cours' %}bg-info
+            {% else %}bg-secondary{% endif %}">
+            {{ inscription.get_resultat_display }}
+          </span>
+        </div>
+        {% empty %}
+        <p class="text-muted text-center py-3 mb-0">Aucun historique</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

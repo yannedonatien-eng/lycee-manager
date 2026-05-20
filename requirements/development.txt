@@ -1,0 +1,4 @@
+-r base.txt
+django-debug-toolbar==4.4.6
+Faker==26.0.0
+factory-boy==3.3.1

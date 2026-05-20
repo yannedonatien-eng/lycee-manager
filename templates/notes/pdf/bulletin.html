@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+/* ============================================================
+   BULLETIN DE NOTES OFFICIEL — LYCÉE BURKINABÈ
+   Template WeasyPrint → PDF
+
+   WeasyPrint convertit ce HTML+CSS en PDF.
+   Les unités sont en mm/cm pour la mise en page papier A4.
+   @page définit les marges et le format de la page.
+============================================================ */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm 15mm 14mm;
+  /* Pied de page automatique sur chaque page */
+  @bottom-center {
+    content: "Page " counter(page) " / " counter(pages);
+    font-size: 8pt;
+    color: #888;
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DejaVu Sans", Arial, sans-serif;
+  /* ↑ DejaVu = police disponible sur tous les serveurs Linux
+     Supporte bien les caractères français (accents, ç...) */
+  font-size: 9pt;
+  color: #1a1a1a;
+  line-height: 1.4;
+}
+
+/* ── En-tête officiel ──────────────────────────────────── */
+.entete {
+  display: flex;
+  align-items: center;
+  border-bottom: 3px double #1a3a6b;
+  padding-bottom: 6mm;
+  margin-bottom: 4mm;
+}
+
+.entete-logo {
+  width: 25mm;
+  margin-right: 5mm;
+  flex-shrink: 0;
+}
+
+.entete-logo img {
+  width: 100%;
+  height: auto;
+}
+
+.entete-logo-placeholder {
+  /* Affiché si pas de logo */
+  width: 22mm;
+  height: 22mm;
+  border: 2px solid #1a3a6b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7pt;
+  color: #1a3a6b;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.entete-centre {
+  flex: 1;
+  text-align: center;
+}
+
+.entete-ministere {
+  font-size: 7pt;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.entete-lycee {
+  font-size: 14pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  margin: 1mm 0;
+  text-transform: uppercase;
+}
+
+.entete-adresse {
+  font-size: 7.5pt;
+  color: #444;
+}
+
+.entete-devise {
+  font-size: 7pt;
+  color: #777;
+  font-style: italic;
+  margin-top: 1mm;
+}
+
+.entete-cachet {
+  width: 28mm;
+  flex-shrink: 0;
+  text-align: center;
+  margin-left: 5mm;
+}
+
+.entete-cachet img {
+  width: 26mm;
+  height: 26mm;
+  object-fit: contain;
+}
+
+.cachet-placeholder {
+  width: 26mm;
+  height: 26mm;
+  border: 2px dashed #1a3a6b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6pt;
+  color: #1a3a6b;
+  text-align: center;
+  margin: 0 auto;
+}
+
+/* ── Titre du bulletin ─────────────────────────────────── */
+.titre-bulletin {
+  text-align: center;
+  background: #1a3a6b;
+  color: white;
+  padding: 2.5mm 0;
+  font-size: 11pt;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 4mm;
+}
+
+/* ── Informations élève ────────────────────────────────── */
+.infos-eleve {
+  display: flex;
+  gap: 4mm;
+  margin-bottom: 4mm;
+}
+
+.infos-bloc {
+  flex: 1;
+  border: 1px solid #1a3a6b;
+  border-radius: 4px;
+  padding: 2.5mm 3mm;
+}
+
+.infos-bloc-titre {
+  font-size: 7.5pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  text-transform: uppercase;
+  border-bottom: 1px solid #d0d8e8;
+  padding-bottom: 1mm;
+  margin-bottom: 1.5mm;
+}
+
+.infos-ligne {
+  display: flex;
+  font-size: 8.5pt;
+  margin-bottom: 0.8mm;
+}
+
+.infos-label {
+  color: #555;
+  min-width: 28mm;
+  flex-shrink: 0;
+}
+
+.infos-valeur {
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+/* ── Tableau des notes ─────────────────────────────────── */
+.titre-section {
+  background: #e8eef7;
+  border-left: 4px solid #1a3a6b;
+  padding: 1.5mm 3mm;
+  font-size: 8.5pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  text-transform: uppercase;
+  margin-bottom: 2mm;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+thead th {
+  background: #1a3a6b;
+  color: white;
+  padding: 2mm 2.5mm;
+  text-align: center;
+  font-size: 7.5pt;
+  font-weight: bold;
+  border: 1px solid #0f2550;
+}
+
+thead th:first-child {
+  text-align: left;
+  width: 42%;
+}
+
+tbody tr:nth-child(even) {
+  background: #f0f4fb;
+}
+
+tbody tr:hover {
+  background: #dce6f7;
+}
+
+tbody td {
+  padding: 2mm 2.5mm;
+  border: 1px solid #c8d4e8;
+  text-align: center;
+  vertical-align: middle;
+}
+
+tbody td:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.coeff {
+  color: #555;
+  font-size: 8pt;
+}
+
+/* Coloration des moyennes */
+.note-excellent { color: #0a6b2d; font-weight: bold; }
+.note-bien      { color: #1a6b3a; font-weight: bold; }
+.note-passable  { color: #855c00; font-weight: bold; }
+.note-faible    { color: #8b2020; font-weight: bold; }
+.note-absent    { color: #aaa; font-style: italic; }
+
+/* Ligne de sous-total */
+.tfoot-total {
+  background: #1a3a6b;
+  color: white;
+  font-weight: bold;
+  font-size: 9pt;
+}
+
+.tfoot-total td {
+  border-color: #0f2550;
+  padding: 2.5mm 2.5mm;
+}
+
+/* ── Résumé / Récapitulatif ─────────────────────────────── */
+.recap {
+  display: flex;
+  gap: 4mm;
+  margin-top: 4mm;
+}
+
+.recap-stats {
+  flex: 2;
+  border: 1px solid #1a3a6b;
+  border-radius: 4px;
+  padding: 3mm;
+}
+
+.recap-appreciation {
+  flex: 3;
+  border: 1px solid #1a3a6b;
+  border-radius: 4px;
+  padding: 3mm;
+}
+
+.recap-titre {
+  font-size: 7.5pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  text-transform: uppercase;
+  border-bottom: 1px solid #d0d8e8;
+  padding-bottom: 1.5mm;
+  margin-bottom: 2mm;
+}
+
+.stat-ligne {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8.5pt;
+  padding: 1mm 0;
+  border-bottom: 1px dotted #ddd;
+}
+
+.stat-label {
+  color: #555;
+}
+
+.stat-valeur {
+  font-weight: bold;
+  color: #1a3a6b;
+}
+
+/* La moyenne générale en grand */
+.moyenne-generale-box {
+  text-align: center;
+  background: #1a3a6b;
+  color: white;
+  border-radius: 4px;
+  padding: 2mm;
+  margin-top: 2mm;
+}
+
+.moyenne-generale-label {
+  font-size: 7pt;
+  opacity: 0.85;
+}
+
+.moyenne-generale-valeur {
+  font-size: 18pt;
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.mention-badge {
+  display: inline-block;
+  padding: 0.5mm 3mm;
+  border-radius: 3px;
+  font-size: 8pt;
+  font-weight: bold;
+  margin-top: 1mm;
+}
+
+.mention-excellent  { background: #0a6b2d; color: white; }
+.mention-tres_bien  { background: #1a8a3a; color: white; }
+.mention-bien       { background: #2ea84d; color: white; }
+.mention-assez_bien { background: #f39c12; color: white; }
+.mention-passable   { background: #e67e22; color: white; }
+.mention-insuffisant{ background: #c0392b; color: white; }
+.mention-tres_insuf { background: #922b21; color: white; }
+
+.appreciation-texte {
+  font-size: 8.5pt;
+  color: #333;
+  font-style: italic;
+  min-height: 10mm;
+  margin-top: 2mm;
+  line-height: 1.6;
+}
+
+.decision-texte {
+  font-size: 8.5pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  margin-top: 2mm;
+  padding: 1.5mm 3mm;
+  border: 1.5px solid #1a3a6b;
+  border-radius: 3px;
+  text-align: center;
+}
+
+/* ── Zone signatures ────────────────────────────────────── */
+.signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8mm;
+  padding-top: 4mm;
+  border-top: 1px solid #ccc;
+}
+
+.signature-bloc {
+  text-align: center;
+  width: 55mm;
+}
+
+.signature-titre {
+  font-size: 8pt;
+  font-weight: bold;
+  color: #1a3a6b;
+  text-transform: uppercase;
+  margin-bottom: 12mm;
+  /* 12mm d'espace pour écrire la signature à la main */
+}
+
+.signature-nom {
+  font-size: 8pt;
+  color: #333;
+  border-top: 1px solid #555;
+  padding-top: 1mm;
+}
+
+.signature-img {
+  height: 12mm;
+  max-width: 50mm;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 2mm;
+}
+
+/* ── Pied de page ───────────────────────────────────────── */
+.pied-de-page {
+  margin-top: 4mm;
+  padding-top: 2mm;
+  border-top: 1px solid #ddd;
+  font-size: 7pt;
+  color: #888;
+  text-align: center;
+}
+
+/* ── Séparation entre bulletins ─────────────────────────── */
+.page-break {
+  page-break-after: always;
+  /* ↑ WeasyPrint : commence chaque bulletin sur une nouvelle page */
+}
+
+/* ── Statistiques de classe (tableau secondaire) ────────── */
+.stats-classe-table {
+  margin-top: 2mm;
+  font-size: 7.5pt;
+}
+
+.stats-classe-table td {
+  padding: 1mm 2mm;
+  border: 1px solid #d0d8e8;
+  text-align: center;
+}
+
+.stats-classe-table th {
+  background: #e8eef7;
+  color: #1a3a6b;
+  font-size: 7pt;
+  padding: 1mm 2mm;
+  border: 1px solid #c8d4e8;
+}
+</style>
+</head>
+<body>
+
+{% for bulletin in bulletins %}
+
+<!-- ╔═══════════════════════════════════════════════════════╗
+     ║  BULLETIN N° {{ forloop.counter }}                      ║
+     ╚═══════════════════════════════════════════════════════╝ -->
+
+<!-- ── EN-TÊTE OFFICIEL ──────────────────────────────────── -->
+<div class="entete">
+
+  <!-- Logo du lycée (gauche) -->
+  <div class="entete-logo">
+    {% if lycee.logo %}
+      <img src="{{ lycee.logo.url }}" alt="Logo {{ lycee.nom }}">
+    {% else %}
+      <div class="entete-logo-placeholder">LOGO<br>LYCÉE</div>
+    {% endif %}
+  </div>
+
+  <!-- Informations centrales -->
+  <div class="entete-centre">
+    <div class="entete-ministere">{{ lycee.ministere }}</div>
+    <div style="font-size:7pt;color:#888;margin-bottom:1mm">
+      ———————&nbsp; BURKINA FASO &nbsp;———————
+    </div>
+    <div class="entete-lycee">{{ lycee.nom }}</div>
+    {% if lycee.acronyme %}
+    <div style="font-size:8pt;color:#1a3a6b;font-weight:bold">({{ lycee.acronyme }})</div>
+    {% endif %}
+    <div class="entete-adresse">
+      {{ lycee.adresse }}
+      {% if lycee.telephone %} — Tél : {{ lycee.telephone }}{% endif %}
+      {% if lycee.email %} — {{ lycee.email }}{% endif %}
+    </div>
+    {% if lycee.devise %}
+    <div class="entete-devise">« {{ lycee.devise }} »</div>
+    {% endif %}
+  </div>
+
+  <!-- Cachet / Tampon (droite) -->
+  <div class="entete-cachet">
+    {% if cachet %}
+      <img src="{{ cachet }}" alt="Cachet officiel">
+    {% else %}
+      <div class="cachet-placeholder">CACHET<br>OFFICIEL</div>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ── TITRE DU BULLETIN ─────────────────────────────────── -->
+<div class="titre-bulletin">
+  Bulletin de Notes — {{ bulletin.periode }}
+</div>
+
+<!-- ── INFORMATIONS ÉLÈVE ────────────────────────────────── -->
+<div class="infos-eleve">
+
+  <div class="infos-bloc">
+    <div class="infos-bloc-titre">Identité de l'élève</div>
+    <div class="infos-ligne">
+      <span class="infos-label">Nom & Prénom :</span>
+      <span class="infos-valeur">{{ bulletin.eleve.nom }} {{ bulletin.eleve.prenom }}</span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Matricule :</span>
+      <span class="infos-valeur">{{ bulletin.eleve.matricule }}</span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Date de naissance :</span>
+      <span class="infos-valeur">
+        {% if bulletin.eleve.date_naissance %}
+          {{ bulletin.eleve.date_naissance|date:"d/m/Y" }}
+          à {{ bulletin.eleve.lieu_naissance|default:"—" }}
+        {% else %}—{% endif %}
+      </span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Sexe :</span>
+      <span class="infos-valeur">{{ bulletin.eleve.get_sexe_display }}</span>
+    </div>
+  </div>
+
+  <div class="infos-bloc">
+    <div class="infos-bloc-titre">Scolarité</div>
+    <div class="infos-ligne">
+      <span class="infos-label">Classe :</span>
+      <span class="infos-valeur">{{ bulletin.classe }}</span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Année scolaire :</span>
+      <span class="infos-valeur">{{ bulletin.periode.annee_scolaire }}</span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Effectif classe :</span>
+      <span class="infos-valeur">{{ bulletin.effectif_classe|default:"—" }} élève(s)</span>
+    </div>
+    <div class="infos-ligne">
+      <span class="infos-label">Redoublant :</span>
+      <span class="infos-valeur">
+        {% if bulletin.eleve.est_redoublant %}Oui{% else %}Non{% endif %}
+      </span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── TABLEAU DES MATIÈRES ──────────────────────────────── -->
+<div class="titre-section">Résultats par matière</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Matière</th>
+      <th>Coeff.</th>
+      <th>Moyenne</th>
+      <th>Rang</th>
+      <th>Moy. classe</th>
+      <th>Plus haute</th>
+      <th>Plus basse</th>
+      <th>Appréciation</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ligne in bulletin.lignes_triees %}
+    <tr>
+      <!-- Matière -->
+      <td>
+        <strong>{{ ligne.matiere.nom }}</strong>
+      </td>
+
+      <!-- Coefficient -->
+      <td class="coeff">{{ ligne.matiere.coefficient }}</td>
+
+      <!-- Moyenne de l'élève (colorée selon le niveau) -->
+      <td>
+        {% if ligne.moyenne %}
+          {% if ligne.moyenne >= 16 %}
+            <span class="note-excellent">{{ ligne.moyenne }}/20</span>
+          {% elif ligne.moyenne >= 12 %}
+            <span class="note-bien">{{ ligne.moyenne }}/20</span>
+          {% elif ligne.moyenne >= 10 %}
+            <span class="note-passable">{{ ligne.moyenne }}/20</span>
+          {% else %}
+            <span class="note-faible">{{ ligne.moyenne }}/20</span>
+          {% endif %}
+        {% else %}
+          <span class="note-absent">—</span>
+        {% endif %}
+      </td>
+
+      <!-- Rang dans la matière -->
+      <td>
+        {% if ligne.rang_matiere %}
+          {{ ligne.rang_matiere }}{% if bulletin.effectif_classe %}/{{ bulletin.effectif_classe }}{% endif %}
+        {% else %}—{% endif %}
+      </td>
+
+      <!-- Statistiques de classe -->
+      <td>{{ ligne.moyenne_classe|floatformat:2|default:"—" }}</td>
+      <td>{{ ligne.moyenne_max_classe|floatformat:2|default:"—" }}</td>
+      <td>{{ ligne.moyenne_min_classe|floatformat:2|default:"—" }}</td>
+
+      <!-- Appréciation de l'enseignant -->
+      <td style="text-align:left;font-style:italic;font-size:7.5pt;color:#444">
+        {{ ligne.appreciation|default:"" }}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="8" style="text-align:center;color:#888;font-style:italic">
+        Aucune note saisie pour cette période.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+
+  <!-- Pied de tableau : MOYENNE GÉNÉRALE -->
+  <tfoot>
+    <tr class="tfoot-total">
+      <td colspan="2">MOYENNE GÉNÉRALE</td>
+      <td>
+        {% if bulletin.moyenne_generale %}
+          {{ bulletin.moyenne_generale }}/20
+        {% else %}—{% endif %}
+      </td>
+      <td>
+        {% if bulletin.rang %}
+          {{ bulletin.rang }}{% if bulletin.effectif_classe %}/{{ bulletin.effectif_classe }}{% endif %}
+        {% else %}—{% endif %}
+      </td>
+      <td>{{ bulletin.moyenne_classe|floatformat:2|default:"—" }}</td>
+      <td>{{ bulletin.moyenne_max_classe|floatformat:2|default:"—" }}</td>
+      <td>{{ bulletin.moyenne_min_classe|floatformat:2|default:"—" }}</td>
+      <td>
+        {% if bulletin.mention %}
+          <span class="mention-badge mention-{{ bulletin.mention }}">
+            {{ bulletin.get_mention_display }}
+          </span>
+        {% endif %}
+      </td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- ── RÉCAPITULATIF ET APPRÉCIATION ──────────────────────── -->
+<div class="recap">
+
+  <!-- Stats synthétiques -->
+  <div class="recap-stats">
+    <div class="recap-titre">Récapitulatif</div>
+
+    <div class="stat-ligne">
+      <span class="stat-label">Nombre de matières :</span>
+      <span class="stat-valeur">{{ bulletin.lignes_triees|length }}</span>
+    </div>
+    <div class="stat-ligne">
+      <span class="stat-label">Matières > 10/20 :</span>
+      <span class="stat-valeur">
+        {{ nb_matieres_reussies }}
+      </span>
+    </div>
+    <div class="stat-ligne">
+      <span class="stat-label">Rang dans la classe :</span>
+      <span class="stat-valeur">
+        {{ bulletin.rang|default:"—" }}{% if bulletin.effectif_classe %}/{{ bulletin.effectif_classe }}{% endif %}
+      </span>
+    </div>
+
+    <!-- Grande case moyenne générale -->
+    <div class="moyenne-generale-box">
+      <div class="moyenne-generale-label">Moyenne générale</div>
+      <div class="moyenne-generale-valeur">
+        {{ bulletin.moyenne_generale|default:"—" }}/20
+      </div>
+      {% if bulletin.mention %}
+      <div>
+        <span class="mention-badge mention-{{ bulletin.mention }}">
+          {{ bulletin.get_mention_display }}
+        </span>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Appréciation du conseil de classe -->
+  <div class="recap-appreciation">
+    <div class="recap-titre">Appréciation du conseil de classe</div>
+
+    <div class="appreciation-texte">
+      {% if bulletin.appreciation_conseil %}
+        {{ bulletin.appreciation_conseil }}
+      {% else %}
+        <span style="color:#bbb">Appréciation non renseignée.</span>
+      {% endif %}
+    </div>
+
+    {% if bulletin.decision and bulletin.decision != 'en_attente' %}
+    <div class="decision-texte">
+      Décision du conseil : {{ bulletin.get_decision_display }}
+    </div>
+    {% endif %}
+
+    <!-- Absences résumées -->
+    <div style="margin-top:3mm;font-size:7.5pt;color:#555">
+      <strong>Absences / Retards :</strong>
+      {% if nb_absences is not None %}
+        {{ nb_absences }} absence(s) — {{ nb_retards }} retard(s) ce trimestre
+      {% else %}
+        Voir feuilles de présence
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── SIGNATURES ───────────────────────────────────────── -->
+<div class="signatures">
+
+  <div class="signature-bloc">
+    <div class="signature-titre">Le Professeur Principal</div>
+    {% if signature_pp %}
+      <img src="{{ signature_pp }}" alt="Signature PP" class="signature-img">
+    {% endif %}
+    <div class="signature-nom">
+      {% if bulletin.classe.professeur_principal %}
+        {{ bulletin.classe.professeur_principal.nom_complet }}
+      {% else %}
+        ___________________________
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="signature-bloc">
+    <div class="signature-titre">Le Censeur</div>
+    <div class="signature-nom">___________________________</div>
+  </div>
+
+  <div class="signature-bloc">
+    <div class="signature-titre">Le Directeur</div>
+    {% if signature_directeur %}
+      <img src="{{ signature_directeur }}" alt="Signature Directeur" class="signature-img">
+    {% endif %}
+    <div class="signature-nom">{{ nom_directeur|default:"___________________________" }}</div>
+  </div>
+
+</div>
+
+<!-- ── PIED DE PAGE ──────────────────────────────────────── -->
+<div class="pied-de-page">
+  Bulletin généré le {{ date_generation }} —
+  {{ lycee.nom }} — Année scolaire {{ bulletin.periode.annee_scolaire }}
+</div>
+
+<!-- Saut de page entre bulletins (sauf le dernier) -->
+{% if not forloop.last %}
+<div class="page-break"></div>
+{% endif %}
+
+{% endfor %}
+
+</body>
+</html>

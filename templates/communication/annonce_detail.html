@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Annonce{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ annonce.titre }}</h1>
+  <a href="{% url 'communication:annonces' %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <div class="text-muted small">
+      {{ annonce.auteur.get_full_name }} — {{ annonce.date_publication|date:"d/m/Y à H:i" }}
+      — <em>{{ annonce.get_destinataires_display }}</em>
+    </div>
+    <span class="badge {% if annonce.categorie == "urgent" %}bg-danger{% elif annonce.categorie == "pedagogique" %}bg-primary{% else %}bg-secondary{% endif %}">
+      {{ annonce.get_categorie_display }}
+    </span>
+  </div>
+  <div class="card-body">
+    <p style="white-space:pre-wrap">{{ annonce.contenu }}</p>
+    {% if annonce.piece_jointe %}
+    <hr>
+    <a href="{{ annonce.piece_jointe.url }}" class="btn btn-outline-primary btn-sm" download>
+      <i class="bi bi-paperclip"></i> Télécharger la pièce jointe
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

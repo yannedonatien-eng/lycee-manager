@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}Inscrire des candidats{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ titre_page }}</h1>
+  <a href="{% url 'examens:session_detail' session.pk %}" class="btn btn-outline-secondary btn-sm">Retour</a>
+</div>
+<div class="row justify-content-center"><div class="col-md-7">
+  <div class="card">
+    <div class="card-header"><h6 class="mb-0">Sélectionnez les classes à inscrire</h6></div>
+    <div class="card-body">
+      <form method="post">{% csrf_token %}
+        {% for classe in classes %}
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" name="classes" value="{{ classe.pk }}" id="cl{{ classe.pk }}" checked>
+          <label class="form-check-label" for="cl{{ classe.pk }}">
+            <strong>{{ classe.nom_complet }}</strong>
+            <span class="text-muted small">— {{ classe.niveau }}</span>
+          </label>
+        </div>
+        {% empty %}
+        <p class="text-muted">Aucune classe éligible trouvée.</p>
+        {% endfor %}
+        <div class="mt-3">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Inscrire les élèves sélectionnés
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div></div>
+
+{% endblock %}
