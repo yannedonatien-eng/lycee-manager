@@ -126,20 +126,38 @@ class SaisieNotesFiltreForm(forms.Form):
             self.fields['periode'].queryset = Periode.objects.filter(
                 annee_scolaire=annee
             )
-            # Pré-sélectionne la période active
             periode_active = Periode.get_active()
             if periode_active:
                 self.fields['periode'].initial = periode_active
 
-            # Filtre les classes selon le rôle
             if self.user and hasattr(self.user, 'enseignant_profil'):
-                enseignant   = self.user.enseignant_profil
-                classes_ids  = enseignant.creneaux.filter(
+                enseignant = self.user.enseignant_profil
+
+                # Filtre les classes de l'enseignant (via créneaux EDT)
+                classes_ids = enseignant.creneaux.filter(
                     annee_scolaire=annee
                 ).values_list('classe_id', flat=True).distinct()
                 self.fields['classe'].queryset = Classe.objects.filter(
                     id__in=classes_ids
                 ).select_related('niveau')
+
+                # Filtre les matières de l'enseignant
+                # Priorité 1 : matières définies dans le profil (ManyToMany)
+                # Priorité 2 : matières des créneaux EDT
+                # Priorité 3 : toutes les matières (si aucun filtre possible)
+                from apps.emploi_du_temps.models import Matiere
+                matieres_profil = enseignant.matieres.all()
+                if matieres_profil.exists():
+                    self.fields['matiere'].queryset = matieres_profil
+                else:
+                    matieres_ids = enseignant.creneaux.filter(
+                        annee_scolaire=annee
+                    ).values_list('matiere_id', flat=True).distinct()
+                    if matieres_ids:
+                        self.fields['matiere'].queryset = Matiere.objects.filter(
+                            id__in=matieres_ids
+                        )
+                    # sinon toutes les matières (fallback)
             else:
                 self.fields['classe'].queryset = Classe.objects.filter(
                     annee_scolaire=annee

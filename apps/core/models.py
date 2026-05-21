@@ -37,11 +37,13 @@ class User(AbstractUser):
     # Format : liste de tuples (valeur_en_bdd, libellé_affiché)
     # La valeur en BDD est courte pour économiser de l'espace.
     ROLES = [
-        ('admin',      'Administrateur'),
-        ('censeur',    'Censeur / DAF'),
-        ('enseignant', 'Enseignant'),
-        ('parent',     'Parent / Tuteur'),
-        ('eleve',      'Élève'),
+        ('admin',       'Administrateur / Proviseur'),
+        ('directrice',  'Directrice'),
+        ('censeur',     'Censeur / DAF'),
+        ('secretaire',  'Secrétaire'),
+        ('enseignant',  'Enseignant'),
+        ('parent',      'Parent / Tuteur'),
+        ('eleve',       'Élève'),
     ]
 
     # ----------------------------------------------------------
@@ -103,38 +105,114 @@ class User(AbstractUser):
 
     @property
     def is_admin(self):
-        """Vrai si l'utilisateur est administrateur du lycée"""
         return self.role == 'admin'
 
     @property
+    def is_directrice(self):
+        return self.role == 'directrice'
+
+    @property
+    def is_secretaire(self):
+        return self.role == 'secretaire'
+
+    @property
     def is_censeur(self):
-        """Vrai si l'utilisateur est censeur ou DAF"""
-        return self.role == 'censeur'
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
 
     @property
     def is_enseignant(self):
-        """Vrai si l'utilisateur est enseignant"""
         return self.role == 'enseignant'
 
     @property
     def is_parent(self):
-        """Vrai si l'utilisateur est parent ou tuteur"""
         return self.role == 'parent'
 
     @property
     def is_eleve_role(self):
-        """Vrai si l'utilisateur est un élève"""
         return self.role == 'eleve'
+
+    # ── Permissions métier ──────────────────────────────────
+
+    @property
+    def peut_gerer_eleves(self):
+        """Gérer les élèves (CRUD)"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_voir_eleves(self):
+        """Voir la liste des élèves"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire', 'enseignant')
 
     @property
     def peut_gerer_notes(self):
-        """Vrai si l'utilisateur peut saisir des notes"""
-        return self.role in ('admin', 'censeur', 'enseignant')
+        """Saisir et modifier les notes"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire', 'enseignant')
+
+    @property
+    def peut_gerer_presences(self):
+        """Saisir les présences"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire', 'enseignant')
 
     @property
     def peut_gerer_paie(self):
-        """Vrai si l'utilisateur peut accéder au module paie"""
-        return self.role in ('admin', 'censeur')
+        """Accéder au module paie"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_gerer_scolarite(self):
+        """Gérer les frais et paiements"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    # directrice peut VOIR la scolarite mais pas effectuer de paiement
+    def peut_effectuer_paiement(self):
+        return self.role in ('admin', 'censeur', 'secretaire')
+
+    @property
+    def peut_gerer_personnel(self):
+        """Gérer le personnel"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_envoyer_sms(self):
+        """Envoyer des SMS aux parents"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_voir_stats(self):
+        """Voir le tableau de bord statistiques complet"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_gerer_examens(self):
+        """Gérer les examens BEPC/BAC"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def peut_signaler_incident(self):
+        """Signaler un incident disciplinaire"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire', 'enseignant')
+
+    @property
+    def peut_gerer_discipline(self):
+        """Gérer les sanctions (admin/censeur uniquement)"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire')
+
+    @property
+    def est_personnel(self):
+        """Est membre du personnel (admin/censeur/enseignant)"""
+        return self.role in ('admin', 'directrice', 'censeur', 'secretaire', 'enseignant')
+
+    @property
+    def dashboard_url(self):
+        """URL du tableau de bord selon le rôle"""
+        if self.role in ('admin', 'directrice', 'censeur', 'secretaire'):
+            return '/stats/'
+        elif self.role == 'enseignant':
+            return '/notes/'
+        elif self.role in ('eleve', 'parent'):
+            return '/eleves/mon-dossier/'
+        return '/stats/'
 
 
 # ============================================================

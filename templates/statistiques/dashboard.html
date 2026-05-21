@@ -97,7 +97,8 @@
     </div>
   </div>
 
-  {# ── Graphique : Recouvrement scolarité ──────────────── #}
+  {# ── Graphique : Recouvrement scolarité (admin+censeur) ── #}
+  {% if user.peut_gerer_scolarite %}
   <div class="col-md-6">
     <div class="card h-100">
       <div class="card-header">
@@ -108,6 +109,7 @@
       </div>
     </div>
   </div>
+  {% endif %}
 
   {# ── Graphique : Présences ───────────────────────────── #}
   <div class="col-md-4">
@@ -121,7 +123,8 @@
     </div>
   </div>
 
-  {# ── Graphique : Masse salariale ─────────────────────── #}
+  {# ── Graphique : Masse salariale (admin+censeur) ──────── #}
+  {% if user.peut_gerer_paie %}
   <div class="col-md-8">
     <div class="card h-100">
       <div class="card-header">
@@ -132,7 +135,7 @@
       </div>
     </div>
   </div>
-
+  {% endif %}
   {# ── Top absentéisme ──────────────────────────────────── #}
   <div class="col-md-6">
     <div class="card">
@@ -267,8 +270,9 @@ document.getElementById('selectPeriode').addEventListener('change', function() {
 });
 
 // ──────────────────────────────────────────────────────────
-// Graphique 2 : Recouvrement par niveau (barres groupées)
+// Graphique 2 : Recouvrement par niveau (admin+censeur)
 // ──────────────────────────────────────────────────────────
+{% if user.peut_gerer_scolarite %}
 const ctxRecouvrement = document.getElementById('chartRecouvrement').getContext('2d');
 const chartRecouvrement = new Chart(ctxRecouvrement, {
   type: 'bar',
@@ -290,6 +294,7 @@ fetch("{% url 'statistiques:api_recouvrement' %}")
     chartRecouvrement.data.datasets[1].data   = data.payes;
     chartRecouvrement.update();
   });
+{% endif %}
 
 // ──────────────────────────────────────────────────────────
 // Graphique 3 : Présences (camembert)
@@ -330,6 +335,7 @@ const chartSalaires = new Chart(ctxSalaires, {
   options: { responsive: true, plugins: { legend: { display: false } } }
 });
 
+{% if user.peut_gerer_paie %}
 fetch("{% url 'statistiques:api_salaires' %}?annee={{ annee.libelle|slice:':4' }}")
   .then(r => r.json())
   .then(data => {
@@ -337,6 +343,7 @@ fetch("{% url 'statistiques:api_salaires' %}?annee={{ annee.libelle|slice:':4' }
     chartSalaires.data.datasets[0].data       = data.totaux;
     chartSalaires.update();
   });
+{% endif %}
 </script>
 
 {% endif %}

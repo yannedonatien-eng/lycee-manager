@@ -27,3 +27,10 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     import debug_toolbar
     urlpatterns = [path('__debug__/', include(debug_toolbar.urls))] + urlpatterns
+
+
+# Redirection intelligente selon le rôle
+from apps.core.views import accueil_redirect
+urlpatterns += [
+    path('accueil/', accueil_redirect, name='accueil'),
+]

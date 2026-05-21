@@ -158,14 +158,17 @@
     </li>
 
     <!-- ── Pédagogie ─────────────────────────────────────── -->
+    {% if user.est_personnel %}
     <li><div class="nav-section">Pédagogie</div></li>
 
+    {% if user.peut_voir_eleves %}
     <li class="nav-item">
       <a href="{% url 'eleves:liste' %}"
          class="nav-link {% if request.resolver_match.app_name == 'eleves' %}active{% endif %}">
         <i class="bi bi-people"></i> Élèves
       </a>
     </li>
+    {% endif %}
 
     <li class="nav-item">
       <a href="{% url 'emploi_du_temps:grille' %}"
@@ -174,30 +177,37 @@
       </a>
     </li>
 
+    {% if user.peut_gerer_presences %}
     <li class="nav-item">
       <a href="{% url 'presences:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'presences' %}active{% endif %}">
         <i class="bi bi-clipboard-check"></i> Présences
       </a>
     </li>
+    {% endif %}
 
+    {% if user.peut_gerer_notes %}
     <li class="nav-item">
       <a href="{% url 'notes:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'notes' %}active{% endif %}">
         <i class="bi bi-journal-text"></i> Notes & Bulletins
       </a>
     </li>
+    {% endif %}
+    {% endif %}{# fin est_personnel #}
 
     <!-- ── Administration ────────────────────────────────── -->
     {% if user.peut_gerer_paie %}
     <li><div class="nav-section">Administration</div></li>
 
+    {% if user.peut_gerer_personnel %}
     <li class="nav-item">
       <a href="{% url 'personnel:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'personnel' %}active{% endif %}">
         <i class="bi bi-person-badge"></i> Personnel
       </a>
     </li>
+    {% endif %}
 
     <li class="nav-item">
       <a href="{% url 'paie:dashboard' %}"
@@ -206,12 +216,14 @@
       </a>
     </li>
 
+    {% if user.peut_gerer_scolarite %}
     <li class="nav-item">
       <a href="{% url 'scolarite:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'scolarite' %}active{% endif %}">
         <i class="bi bi-cash-coin"></i> Scolarité
       </a>
     </li>
+    {% endif %}
     {% endif %}
 
     <!-- ── Services ──────────────────────────────────────── -->
@@ -224,12 +236,14 @@
       </a>
     </li>
 
+    {% if user.peut_envoyer_sms %}
     <li class="nav-item">
       <a href="{% url 'communication:sms_dashboard' %}"
          class="nav-link {% if request.resolver_match.url_name == 'sms_dashboard' %}active{% endif %}">
         <i class="bi bi-phone"></i> SMS Parents
       </a>
     </li>
+    {% endif %}
 
     <li class="nav-item">
       <a href="{% url 'bibliotheque:accueil' %}"
@@ -239,21 +253,27 @@
     </li>
 
     <!-- ── Examens & Discipline ───────────────────────────── -->
+    {% if user.peut_gerer_examens or user.peut_signaler_incident %}
     <li><div class="nav-section">Examens & Discipline</div></li>
 
+    {% if user.peut_gerer_examens %}
     <li class="nav-item">
       <a href="{% url 'examens:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'examens' %}active{% endif %}">
         <i class="bi bi-award"></i> Examens BEPC / BAC
       </a>
     </li>
+    {% endif %}
 
+    {% if user.peut_signaler_incident %}
     <li class="nav-item">
       <a href="{% url 'discipline:dashboard' %}"
          class="nav-link {% if request.resolver_match.app_name == 'discipline' %}active{% endif %}">
         <i class="bi bi-shield-exclamation"></i> Discipline
       </a>
     </li>
+    {% endif %}
+    {% endif %}
 
     <!-- ── Admin Django ───────────────────────────────────── -->
     {% if user.is_staff %}

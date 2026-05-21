@@ -254,10 +254,20 @@ class PaiementCreateView(AdminOuCenseurMixin, View):
     """
     Enregistre un paiement pour les frais de scolarité d'un élève.
     C'est la vue utilisée quotidiennement par le caissier.
+    La directrice peut VOIR la scolarité mais NE PEUT PAS enregistrer de paiement.
     """
 
     def post(self, request, frais_pk):
         frais = get_object_or_404(FraisScolarite, pk=frais_pk)
+
+        # Vérifie que la directrice ne peut pas effectuer de paiement
+        if not request.user.peut_effectuer_paiement:
+            messages.error(
+                request,
+                "Vous n'avez pas les droits pour enregistrer un paiement. "
+                "Contactez le caissier ou l'intendant(e)."
+            )
+            return redirect('scolarite:detail', pk=frais.pk)
 
         if frais.est_solde:
             messages.info(request, "Les frais de cet élève sont déjà soldés.")
@@ -267,11 +277,9 @@ class PaiementCreateView(AdminOuCenseurMixin, View):
 
         if form.is_valid():
             paiement = form.save(commit=False)
-            paiement.frais       = frais
+            paiement.frais        = frais
             paiement.encaisse_par = request.user
             paiement.save()
-            # ↑ Le save() de Paiement met automatiquement à jour
-            #   FraisScolarite.montant_paye et le statut
 
             messages.success(
                 request,

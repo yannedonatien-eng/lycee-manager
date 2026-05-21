@@ -115,8 +115,9 @@ class PaiementForm(forms.ModelForm):
         widgets = {
             'montant':       forms.NumberInput(attrs={
                 'class': 'form-control',
-                'min':   '1',
-                'placeholder': 'Montant en FCFA',
+                'min':   '1000',
+                'step':  '1000',
+                'placeholder': 'Montant en FCFA (multiple de 1 000)',
             }),
             'mode_paiement': forms.Select(attrs={'class': 'form-select'}),
             'date_paiement': forms.DateInput(attrs={
@@ -137,18 +138,28 @@ class PaiementForm(forms.ModelForm):
     def __init__(self, frais=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.frais = frais
-        # Pré-remplit avec le solde restant
         if frais:
             self.fields['montant'].initial = frais.solde_restant
             self.fields['montant'].widget.attrs['max'] = float(frais.solde_restant)
 
     def clean_montant(self):
         montant = self.cleaned_data.get('montant')
-        if self.frais and montant > self.frais.solde_restant:
+
+        # Vérifie que le montant est un multiple de 1000
+        if montant and montant % 1000 != 0:
             raise forms.ValidationError(
-                f"Le montant ({montant:,.0f} FCFA) dépasse le solde restant "
-                f"({self.frais.solde_restant:,.0f} FCFA)."
+                f"Le montant doit être un multiple de 1 000 FCFA. "
+                f"Valeur saisie : {int(montant):,} FCFA. "
+                f"Exemple valide : {int(montant // 1000 * 1000):,} FCFA.".replace(',', ' ')
             )
+
+        # Vérifie que le montant ne dépasse pas le solde restant
+        if self.frais and montant and montant > self.frais.solde_restant:
+            raise forms.ValidationError(
+                f"Le montant ({int(montant):,} FCFA) dépasse le solde restant "
+                f"({int(self.frais.solde_restant):,} FCFA).".replace(',', ' ')
+            )
+
         return montant
 
 

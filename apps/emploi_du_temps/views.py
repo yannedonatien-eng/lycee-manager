@@ -110,7 +110,7 @@ class EmploiDuTempsView(EnseignantOuPlusMixin, View):
 # ============================================================
 #  VUE : Ajouter un créneau
 # ============================================================
-class CreneauCreateView(AdminOuCenseurMixin, CreateView):
+class CreneauCreateView(EnseignantOuPlusMixin, CreateView):
     model         = Creneau
     form_class    = CreneauForm
     template_name = 'emploi_du_temps/creneau_form.html'
@@ -134,7 +134,7 @@ class CreneauCreateView(AdminOuCenseurMixin, CreateView):
 # ============================================================
 #  VUE : Modifier un créneau
 # ============================================================
-class CreneauUpdateView(AdminOuCenseurMixin, UpdateView):
+class CreneauUpdateView(EnseignantOuPlusMixin, UpdateView):
     model         = Creneau
     form_class    = CreneauForm
     template_name = 'emploi_du_temps/creneau_form.html'
@@ -154,7 +154,7 @@ class CreneauUpdateView(AdminOuCenseurMixin, UpdateView):
 # ============================================================
 #  VUE : Supprimer un créneau
 # ============================================================
-class CreneauDeleteView(AdminOuCenseurMixin, DeleteView):
+class CreneauDeleteView(EnseignantOuPlusMixin, DeleteView):
     model         = Creneau
     template_name = 'emploi_du_temps/confirmer_suppression.html'
     success_url   = reverse_lazy('emploi_du_temps:grille')

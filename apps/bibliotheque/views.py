@@ -62,7 +62,7 @@ class OuvrageListView(ToutLeMondeMixin, ListView):
         return ctx
 
 
-class OuvrageCreateView(AdminOuCenseurMixin, CreateView):
+class OuvrageCreateView(EnseignantOuPlusMixin, CreateView):
     model         = Ouvrage
     form_class    = OuvrageForm
     template_name = 'bibliotheque/ouvrage_form.html'
@@ -78,7 +78,7 @@ class OuvrageCreateView(AdminOuCenseurMixin, CreateView):
         return ctx
 
 
-class PretListView(AdminOuCenseurMixin, ListView):
+class PretListView(EnseignantOuPlusMixin, ListView):
     model               = Pret
     template_name       = 'bibliotheque/prets.html'
     context_object_name = 'prets'
@@ -104,7 +104,7 @@ class PretListView(AdminOuCenseurMixin, ListView):
         return ctx
 
 
-class PretCreateView(AdminOuCenseurMixin, CreateView):
+class PretCreateView(EnseignantOuPlusMixin, CreateView):
     model         = Pret
     form_class    = PretForm
     template_name = 'bibliotheque/pret_form.html'
@@ -121,7 +121,7 @@ class PretCreateView(AdminOuCenseurMixin, CreateView):
         return ctx
 
 
-class RendreOuvrageView(AdminOuCenseurMixin, View):
+class RendreOuvrageView(EnseignantOuPlusMixin, View):
     """Enregistre le retour d'un ouvrage"""
     def post(self, request, pk):
         pret = get_object_or_404(Pret, pk=pk, statut='en_cours')

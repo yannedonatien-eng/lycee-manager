@@ -19,7 +19,6 @@
   {# Bouton visible uniquement aux admins et censeurs #}
   {% if request.user.peut_gerer_notes %}
   <a href="{% url 'eleves:ajouter' %}" class="btn btn-primary">
-    {# {% url 'eleves:ajouter' %} → génère l'URL /eleves/ajouter/ #}
     <i class="bi bi-person-plus"></i> Ajouter un élève
   </a>
   {% endif %}

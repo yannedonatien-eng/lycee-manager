@@ -12,7 +12,7 @@ from .queries import (
     get_resultats_par_classe, get_masse_salariale_par_mois,
     get_top_absenteisme, get_recouvrement_par_niveau
 )
-from apps.core.permissions import AdminOuCenseurMixin
+from apps.core.permissions import AdminOuCenseurMixin, EnseignantOuPlusMixin
 from apps.core.models import AnneeScolaire
 from apps.notes.models import Periode
 
@@ -20,7 +20,7 @@ from apps.notes.models import Periode
 # ============================================================
 #  VUE 1 : Tableau de bord principal (KPIs)
 # ============================================================
-class TableauDeBordView(AdminOuCenseurMixin, View):
+class TableauDeBordView(EnseignantOuPlusMixin, View):
     """
     Page principale des statistiques avec tous les KPIs.
     Les graphiques sont rendus côté client avec Chart.js
@@ -52,7 +52,7 @@ class TableauDeBordView(AdminOuCenseurMixin, View):
 # ============================================================
 #  VUE 2 : API JSON — Résultats par classe (pour Chart.js)
 # ============================================================
-class ResultatsParClasseAPIView(AdminOuCenseurMixin, View):
+class ResultatsParClasseAPIView(EnseignantOuPlusMixin, View):
     """
     Endpoint JSON consommé par Chart.js dans le template.
 

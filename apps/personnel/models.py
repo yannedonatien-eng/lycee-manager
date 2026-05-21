@@ -147,6 +147,14 @@ class Enseignant(models.Model):
         help_text='Ex: Mathématiques, Physique-Chimie...'
     )
 
+    matieres = models.ManyToManyField(
+        'emploi_du_temps.Matiere',
+        blank=True,
+        related_name='enseignants',
+        verbose_name='Matières enseignées',
+        help_text='Toutes les matières que cet enseignant peut enseigner'
+    )
+
     diplome = models.CharField(
         max_length=20,
         choices=DIPLOME_CHOIX,

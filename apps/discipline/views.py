@@ -69,7 +69,7 @@ class ConvocationForm(forms.ModelForm):
         }
 
 
-class DisciplineDashboardView(AdminOuCenseurMixin, View):
+class DisciplineDashboardView(EnseignantOuPlusMixin, View):
     template_name = 'discipline/dashboard.html'
 
     def get(self, request):
@@ -110,7 +110,7 @@ class DisciplineDashboardView(AdminOuCenseurMixin, View):
         })
 
 
-class IncidentListView(AdminOuCenseurMixin, ListView):
+class IncidentListView(EnseignantOuPlusMixin, ListView):
     model               = Incident
     template_name       = 'discipline/incidents.html'
     context_object_name = 'incidents'
@@ -147,7 +147,7 @@ class IncidentListView(AdminOuCenseurMixin, ListView):
         return ctx
 
 
-class IncidentDetailView(AdminOuCenseurMixin, DetailView):
+class IncidentDetailView(EnseignantOuPlusMixin, DetailView):
     model               = Incident
     template_name       = 'discipline/incident_detail.html'
     context_object_name = 'incident'
@@ -276,7 +276,7 @@ class ConvocationCreateView(AdminOuCenseurMixin, View):
         return redirect('discipline:incident_detail', pk=incident_pk)
 
 
-class FicheEleveView(AdminOuCenseurMixin, View):
+class FicheEleveView(EnseignantOuPlusMixin, View):
     """Fiche disciplinaire complète d'un élève"""
     template_name = 'discipline/fiche_eleve.html'
 

@@ -227,7 +227,7 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@lycee.bf')
 # AUTHENTIFICATION
 # ------------------------------------------------------------
 # Après connexion réussie → redirige vers le tableau de bord
-LOGIN_REDIRECT_URL  = '/stats/'
+LOGIN_REDIRECT_URL  = '/accueil/'
 # Si non connecté et accès page protégée → redirige vers login
 LOGIN_URL           = '/login/'
 # Après déconnexion → redirige vers login

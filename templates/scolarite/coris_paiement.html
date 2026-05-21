@@ -70,14 +70,15 @@
                      name="montant"
                      class="form-control"
                      value="{{ solde_restant|floatformat:0 }}"
-                     min="500"
+                     min="1000"
                      max="{{ solde_restant|floatformat:0 }}"
-                     step="500"
+                     step="1000"
                      required>
               <span class="input-group-text">FCFA</span>
             </div>
             <div class="form-text">
               Solde restant : <strong>{{ solde_restant|floatformat:0 }} FCFA</strong>
+              — Multiples de 1 000 uniquement
             </div>
           </div>
 
@@ -85,12 +86,14 @@
           <div class="mb-4">
             <label class="form-label fw-medium small text-muted">Montants rapides</label>
             <div class="d-flex gap-2 flex-wrap">
-              {% with tiers=frais.tarif.montant_total|divisibleby:3 %}
               <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
                       data-montant="{{ frais.tarif.montant_par_tranche|floatformat:0 }}">
                 1 tranche
               </button>
-              {% endwith %}
+              <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
+                      data-montant="5000">
+                5 000
+              </button>
               <button type="button" class="btn btn-outline-secondary btn-sm montant-rapide"
                       data-montant="10000">
                 10 000

@@ -63,6 +63,15 @@ class PaiementCorisFormView(AdminOuCenseurMixin, View):
     def post(self, request, frais_pk):
         frais = get_object_or_404(FraisScolarite, pk=frais_pk)
 
+        # La directrice ne peut pas effectuer de paiement
+        if not request.user.peut_effectuer_paiement:
+            messages.error(
+                request,
+                "Vous n'avez pas les droits pour effectuer un paiement. "
+                "Contactez le caissier ou l'intendant(e)."
+            )
+            return redirect('scolarite:detail', pk=frais_pk)
+
         telephone = request.POST.get('telephone', '').strip()
         montant_str = request.POST.get('montant', '').strip()
 
@@ -77,6 +86,16 @@ class PaiementCorisFormView(AdminOuCenseurMixin, View):
                 raise ValueError
         except (ValueError, Exception):
             messages.error(request, "Montant invalide.")
+            return redirect('scolarite:coris_payer', frais_pk=frais_pk)
+
+        # Vérifie que le montant est un multiple de 1 000
+        if montant % 1000 != 0:
+            montant_suggere = int(montant // 1000 * 1000)
+            messages.error(
+                request,
+                f"Le montant doit être un multiple de 1 000 FCFA. "
+                f"Suggestion : {montant_suggere:,} FCFA.".replace(',', ' ')
+            )
             return redirect('scolarite:coris_payer', frais_pk=frais_pk)
 
         if montant > frais.solde_restant:
