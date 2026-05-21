@@ -20,3 +20,4 @@ env/
 .DS_Store
 Thumbs.db
 .railway/
+config/settings/pythonanywhere.py 
