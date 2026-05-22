@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block titre %}Relevé heures vacataire{% endblock %}
+{% block contenu %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h4 mb-0">{{ titre_page }}</h1>
+    <small class="text-muted">{{ nom_mois }} {{ annee_val }}</small>
+  </div>
+  <a href="{% url 'paie:vacataires_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div class="row g-4">
+
+  {# ── Formulaire de saisie ─────────────────────────────── #}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-primary bg-opacity-10">
+        <h6 class="mb-0 text-primary">
+          <i class="bi bi-clock"></i> Saisie des heures
+        </h6>
+      </div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">
+              Heures de cours effectuées
+              <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" name="heures_cours"
+                     class="form-control"
+                     value="{{ releve.heures_cours }}"
+                     min="0" max="200" step="0.5" required>
+              <span class="input-group-text">heures</span>
+            </div>
+            <div class="form-text">
+              Calculé automatiquement depuis l'EDT si disponible
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Heures d'absence</label>
+            <div class="input-group">
+              <input type="number" name="heures_absence"
+                     class="form-control"
+                     value="{{ releve.heures_absence }}"
+                     min="0" max="200" step="0.5">
+              <span class="input-group-text">heures</span>
+            </div>
+            <div class="form-text text-danger">
+              Seront déduites du montant final
+            </div>
+          </div>
+
+          {% if taux and taux.taux_preparation > 0 %}
+          <div class="mb-3">
+            <label class="form-label fw-medium">Heures de préparation</label>
+            <div class="input-group">
+              <input type="number" name="heures_preparation"
+                     class="form-control"
+                     value="{{ releve.heures_preparation }}"
+                     min="0" max="100" step="0.5">
+              <span class="input-group-text">heures</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-medium">Observations</label>
+            <textarea name="observations" class="form-control" rows="2"
+                      placeholder="Remarques, absences justifiées...">{{ releve.observations }}</textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-save"></i> Enregistrer le relevé
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# ── Récapitulatif et calcul ──────────────────────────── #}
+  <div class="col-md-6">
+
+    {# Infos enseignant #}
+    <div class="card mb-3">
+      <div class="card-header">
+        <h6 class="mb-0">Informations enseignant</h6>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-6 text-muted small">Nom</dt>
+          <dd class="col-6 fw-medium">{{ enseignant.user.get_full_name }}</dd>
+
+          <dt class="col-6 text-muted small">Catégorie</dt>
+          <dd class="col-6">{{ enseignant.categorie }}</dd>
+
+          <dt class="col-6 text-muted small">Spécialité</dt>
+          <dd class="col-6">{{ enseignant.specialite|default:"—" }}</dd>
+
+          <dt class="col-6 text-muted small">Taux horaire</dt>
+          <dd class="col-6 fw-bold text-primary">
+            {% if taux %}
+              {{ taux.taux_horaire|floatformat:0 }} FCFA/heure
+            {% else %}
+              <span class="text-danger">Non défini</span>
+            {% endif %}
+          </dd>
+
+          {% if taux and taux.taux_preparation > 0 %}
+          <dt class="col-6 text-muted small">Taux préparation</dt>
+          <dd class="col-6">{{ taux.taux_preparation|floatformat:0 }} FCFA/heure</dd>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    {# Calcul en temps réel #}
+    <div class="card border-success">
+      <div class="card-header bg-success bg-opacity-10">
+        <h6 class="mb-0 text-success">Calcul du montant</h6>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr>
+              <td class="text-muted">Heures de cours</td>
+              <td class="text-end">{{ releve.heures_cours }} h</td>
+            </tr>
+            {% if releve.heures_absence > 0 %}
+            <tr class="text-danger">
+              <td>− Heures d'absence</td>
+              <td class="text-end">{{ releve.heures_absence }} h</td>
+            </tr>
+            {% endif %}
+            <tr class="fw-medium">
+              <td>Heures nettes</td>
+              <td class="text-end">{{ releve.heures_nettes }} h</td>
+            </tr>
+            <tr>
+              <td class="text-muted">× Taux horaire</td>
+              <td class="text-end">
+                {% if taux %}{{ taux.taux_horaire|floatformat:0 }} FCFA{% else %}—{% endif %}
+              </td>
+            </tr>
+            {% if releve.heures_preparation > 0 and taux and taux.taux_preparation > 0 %}
+            <tr>
+              <td class="text-muted">+ Préparation</td>
+              <td class="text-end">{{ releve.montant_preparation|floatformat:0 }} FCFA</td>
+            </tr>
+            {% endif %}
+            <tr class="table-success fw-bold fs-5">
+              <td>TOTAL À PAYER</td>
+              <td class="text-end text-success">
+                {{ releve.montant_total|floatformat:0 }} FCFA
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

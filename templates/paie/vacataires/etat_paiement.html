@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>État paiement vacataires — {{ nom_mois }} {{ annee_val }}</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; font-size: 11pt; color: #1a1a1a; }
+    .page { width: 210mm; margin: 0 auto; padding: 15mm 20mm; }
+    .entete { border-bottom: 3px solid #1a3a5c; padding-bottom: 10px; margin-bottom: 15px; }
+    .entete h1 { font-size: 14pt; color: #1a3a5c; text-transform: uppercase; }
+    .entete h2 { font-size: 12pt; color: #555; margin-top: 4px; }
+    .info-ligne { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 10pt; color: #555; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+    th { background: #1a3a5c; color: white; padding: 6px 8px; font-size: 9pt; text-align: left; }
+    td { padding: 6px 8px; font-size: 10pt; border-bottom: 1px solid #e0e0e0; }
+    .total-row { background: #f0f4f8; font-weight: bold; }
+    .total-row td { font-size: 11pt; border-top: 2px solid #1a3a5c; }
+    .text-right { text-align: right; }
+    .signatures { display: flex; justify-content: space-between; margin-top: 30px; }
+    .sig-zone { text-align: center; width: 45%; }
+    .sig-zone .titre { font-size: 9pt; text-transform: uppercase; color: #555; margin-bottom: 25px; }
+    .sig-zone .ligne { border-bottom: 1px solid #333; width: 80%; margin: 0 auto; }
+    .no-print { background: #f5f5f5; padding: 10px; text-align: center; margin-bottom: 15px; }
+    @media print { .no-print { display: none; } .page { margin: 0; padding: 10mm 15mm; } }
+  </style>
+</head>
+<body>
+
+<div class="no-print">
+  <button onclick="window.print()"
+          style="background:#1a3a5c;color:white;border:none;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:13px;margin-right:8px">
+    🖨 Imprimer
+  </button>
+  <button onclick="window.history.back()"
+          style="background:#6c757d;color:white;border:none;padding:8px 16px;border-radius:4px;cursor:pointer;font-size:13px">
+    ← Retour
+  </button>
+</div>
+
+<div class="page">
+
+  <div class="entete">
+    <h1>Lycée Municipal Wend-Panga de Ouagadougou</h1>
+    <h2>État de paiement des enseignants vacataires — {{ nom_mois }} {{ annee_val }}</h2>
+  </div>
+
+  <div class="info-ligne">
+    <span>Date d'impression : {{ date_impression|date:"d/m/Y à H:i" }}</span>
+    <span>Nombre de vacataires : {{ releves|length }}</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>N°</th>
+        <th>Nom et Prénom</th>
+        <th>Catégorie</th>
+        <th class="text-right">Taux/h</th>
+        <th class="text-right">H. cours</th>
+        <th class="text-right">H. absence</th>
+        <th class="text-right">H. nettes</th>
+        <th class="text-right">Montant (FCFA)</th>
+        <th>Banque / Compte</th>
+        <th>Émargement</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for releve in releves %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td><strong>{{ releve.enseignant.user.last_name }}</strong> {{ releve.enseignant.user.first_name }}</td>
+        <td style="font-size:9pt">{{ releve.enseignant.categorie }}</td>
+        <td class="text-right">
+          {% if releve.enseignant.categorie.taux_vacataire %}
+            {{ releve.enseignant.categorie.taux_vacataire.taux_horaire|floatformat:0 }}
+          {% else %}—{% endif %}
+        </td>
+        <td class="text-right">{{ releve.heures_cours }}</td>
+        <td class="text-right">{{ releve.heures_absence|default:"0" }}</td>
+        <td class="text-right"><strong>{{ releve.heures_nettes }}</strong></td>
+        <td class="text-right"><strong>{{ releve.montant_total|floatformat:0 }}</strong></td>
+        <td style="font-size:9pt">
+          {{ releve.enseignant.banque|default:"—" }}
+          {% if releve.enseignant.numero_compte %}
+          <br>{{ releve.enseignant.numero_compte }}
+          {% endif %}
+        </td>
+        <td style="width:80px; border-bottom: 1px solid #999;"></td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="7" style="text-align:right; padding-right:15px;">TOTAL À PAYER</td>
+        <td class="text-right" style="font-size:13pt; color:#1a3a5c;">
+          {{ total|floatformat:0 }} FCFA
+        </td>
+        <td colspan="2"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="signatures">
+    <div class="sig-zone">
+      <div class="titre">L'Intendant(e)</div>
+      <div class="ligne"></div>
+      <div style="font-size:9pt;color:#777;margin-top:3px">Signature et cachet</div>
+    </div>
+    <div class="sig-zone">
+      <div class="titre">Le Proviseur</div>
+      <div class="ligne"></div>
+      <div style="font-size:9pt;color:#777;margin-top:3px">Signature et cachet</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

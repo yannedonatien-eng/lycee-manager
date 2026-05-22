@@ -460,3 +460,75 @@ class LigneBulletin(models.Model):
         if moy >= 10: return 'Passable'
         if moy >= 7:  return 'Insuffisant'
         return 'Très insuffisant'
+
+
+# ============================================================
+#  COEFFICIENTS PAR MATIÈRE ET PAR NIVEAU
+# ============================================================
+#
+#  Permet de définir un coefficient différent pour chaque
+#  matière selon le niveau (ex: Maths = 5 en 6ème, 7 en 1ère C)
+#
+#  null = matière non enseignée dans ce niveau
+#
+class CoefficientMatiere(models.Model):
+
+    NIVEAU_CHOIX = [
+        ('6EME',   '6ème'),
+        ('5EME',   '5ème'),
+        ('4EME',   '4ème'),
+        ('3EME',   '3ème'),
+        ('2NDE_A', '2nde A'),
+        ('2NDE_B', '2nde B'),
+        ('2NDE_C', '2nde C'),
+        ('1ERE_A', '1ère A'),
+        ('1ERE_B', '1ère B'),
+        ('1ERE_C', '1ère C'),
+        ('1ERE_D', '1ère D'),
+        ('TLE_A',  'Tle A'),
+        ('TLE_B',  'Tle B'),
+        ('TLE_C',  'Tle C'),
+        ('TLE_D',  'Tle D'),
+    ]
+
+    matiere = models.ForeignKey(
+        'emploi_du_temps.Matiere',
+        on_delete=models.CASCADE,
+        related_name='coefficients_niveau',
+        verbose_name='Matière',
+    )
+
+    niveau = models.CharField(
+        max_length=10,
+        choices=NIVEAU_CHOIX,
+        verbose_name='Niveau',
+    )
+
+    coefficient = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        verbose_name='Coefficient',
+        help_text='Laisser vide si la matière n\'est pas enseignée dans ce niveau',
+    )
+
+    class Meta:
+        verbose_name        = 'Coefficient par niveau'
+        verbose_name_plural = 'Coefficients par niveau'
+        unique_together     = [('matiere', 'niveau')]
+        ordering            = ['matiere__nom', 'niveau']
+
+    def __str__(self):
+        coeff = self.coefficient if self.coefficient else '—'
+        return f"{self.matiere.nom} — {self.get_niveau_display()} : {coeff}"
+
+    @classmethod
+    def get_coefficient(cls, matiere, niveau_nom):
+        """
+        Retourne le coefficient d'une matière pour un niveau donné.
+        Retourne None si la matière n'est pas enseignée dans ce niveau.
+        """
+        try:
+            obj = cls.objects.get(matiere=matiere, niveau=niveau_nom)
+            return obj.coefficient
+        except cls.DoesNotExist:
+            return matiere.coefficient  # Fallback sur le coefficient par défaut

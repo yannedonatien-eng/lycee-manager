@@ -614,3 +614,196 @@ class CongeAbsence(models.Model):
     def agent(self):
         """Retourne l'agent concerné (enseignant ou personnel admin)"""
         return self.enseignant or self.personnel_admin
+
+
+# ============================================================
+#  MODÈLE TAUX VACATAIRE
+# ============================================================
+#
+#  Définit le taux horaire par catégorie pour les vacataires.
+#  Ex : Professeur vacataire BEPC → 2 500 FCFA/heure
+#       Professeur vacataire BAC  → 3 000 FCFA/heure
+#
+class TauxVacataire(models.Model):
+
+    categorie = models.OneToOneField(
+        Categorie,
+        on_delete=models.CASCADE,
+        related_name='taux_vacataire',
+        verbose_name='Catégorie',
+        limit_choices_to={'type_personnel': 'enseignant'},
+    )
+
+    taux_horaire = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        verbose_name='Taux horaire (FCFA)',
+        help_text='Montant payé par heure de cours effectué',
+    )
+
+    taux_preparation = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        verbose_name='Taux préparation (FCFA/heure)',
+        help_text='Taux pour les heures de préparation (optionnel)',
+    )
+
+    class Meta:
+        verbose_name        = 'Taux vacataire'
+        verbose_name_plural = 'Taux vacataires'
+
+    def __str__(self):
+        return f"{self.categorie} — {int(self.taux_horaire):,} FCFA/h".replace(',', ' ')
+
+
+# ============================================================
+#  MODÈLE RELEVÉ MENSUEL VACATAIRE
+# ============================================================
+#
+#  Enregistre les heures effectuées par un vacataire
+#  pour un mois donné.
+#
+class ReleverHeuresVacataire(models.Model):
+
+    MOIS_CHOIX = [
+        (1, 'Janvier'),   (2, 'Février'),   (3, 'Mars'),
+        (4, 'Avril'),     (5, 'Mai'),        (6, 'Juin'),
+        (7, 'Juillet'),   (8, 'Août'),       (9, 'Septembre'),
+        (10, 'Octobre'),  (11, 'Novembre'),  (12, 'Décembre'),
+    ]
+
+    enseignant = models.ForeignKey(
+        Enseignant,
+        on_delete=models.CASCADE,
+        related_name='releves_heures',
+        verbose_name='Enseignant vacataire',
+        limit_choices_to={'contrats__type_contrat': 'vacataire'},
+    )
+
+    annee_scolaire = models.ForeignKey(
+        'core.AnneeScolaire',
+        on_delete=models.PROTECT,
+        related_name='releves_vacataires',
+        verbose_name='Année scolaire',
+    )
+
+    mois = models.PositiveSmallIntegerField(
+        choices=MOIS_CHOIX,
+        verbose_name='Mois',
+    )
+
+    annee = models.PositiveSmallIntegerField(
+        verbose_name='Année',
+    )
+
+    # Heures effectuées
+    heures_cours = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=0,
+        verbose_name='Heures de cours effectuées',
+        help_text='Nombre d\'heures de cours réellement dispensées ce mois',
+    )
+
+    heures_preparation = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=0,
+        verbose_name='Heures de préparation',
+        help_text='Heures de préparation reconnues (optionnel)',
+    )
+
+    heures_absence = models.DecimalField(
+        max_digits=6,
+        decimal_places=2,
+        default=0,
+        verbose_name='Heures d\'absence',
+        help_text='Heures non effectuées (déduites du paiement)',
+    )
+
+    observations = models.TextField(
+        blank=True,
+        verbose_name='Observations',
+    )
+
+    valide = models.BooleanField(
+        default=False,
+        verbose_name='Relevé validé',
+        help_text='Cochez après vérification par la direction',
+    )
+
+    valide_par = models.ForeignKey(
+        'core.User',
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='releves_valides',
+        verbose_name='Validé par',
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name        = 'Relevé heures vacataire'
+        verbose_name_plural = 'Relevés heures vacataires'
+        unique_together     = [('enseignant', 'mois', 'annee')]
+        ordering            = ['-annee', '-mois', 'enseignant']
+
+    def __str__(self):
+        return (
+            f"{self.enseignant.user.get_full_name()} — "
+            f"{self.get_mois_display()} {self.annee}"
+        )
+
+    @property
+    def heures_nettes(self):
+        """Heures effectivement payées"""
+        return max(0, self.heures_cours - self.heures_absence)
+
+    @property
+    def montant_cours(self):
+        """Montant pour les heures de cours"""
+        try:
+            taux = self.enseignant.categorie.taux_vacataire.taux_horaire
+            return self.heures_nettes * taux
+        except Exception:
+            return 0
+
+    @property
+    def montant_preparation(self):
+        """Montant pour les heures de préparation"""
+        try:
+            taux = self.enseignant.categorie.taux_vacataire.taux_preparation
+            return self.heures_preparation * taux
+        except Exception:
+            return 0
+
+    @property
+    def montant_total(self):
+        """Total brut à payer"""
+        return self.montant_cours + self.montant_preparation
+
+    def calculer_depuis_edt(self):
+        """
+        Calcule automatiquement les heures depuis l'emploi du temps.
+        Compte les créneaux du mois pour cet enseignant.
+        """
+        from apps.emploi_du_temps.models import Creneau
+        from apps.presences.models import FeuillePresence
+        import calendar
+
+        # Nombre de semaines dans le mois
+        nb_jours = calendar.monthrange(self.annee, self.mois)[1]
+        nb_semaines = nb_jours / 7
+
+        # Heures hebdo de l'enseignant dans l'EDT
+        heures_hebdo = Creneau.objects.filter(
+            enseignant=self.enseignant,
+            annee_scolaire=self.annee_scolaire,
+            est_actif=True,
+        ).count()  # chaque créneau = 2h
+
+        self.heures_cours = round(heures_hebdo * 2 * nb_semaines, 1)
+        self.save(update_fields=['heures_cours'])
+        return self.heures_cours

@@ -10,6 +10,9 @@
     <small class="text-muted">{{ mois_label }} {{ annee }}</small>
   </div>
   <div class="d-flex gap-2">
+    <a href="{% url 'paie:vacataires_dashboard' %}" class="btn btn-warning btn-sm">
+      <i class="bi bi-person-badge"></i> Vacataires
+    </a>
     <a href="{% url 'paie:generer' %}" class="btn btn-primary btn-sm">
       <i class="bi bi-magic"></i> Générer les bulletins
     </a>
